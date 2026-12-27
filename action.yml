@@ -24,7 +24,7 @@ inputs:
     description: no PASS when more than this share of tasks gave no result, or of trials crashed or are absent for some tasks
     default: "0.05"
   comment:
-    description: post the report on the pull request (needs pull-requests: write; skipped with a warning without it)
+    description: "post the report on the pull request (needs pull-requests: write; skipped with a warning without it)"
     default: "true"
 outputs:
   verdict:
