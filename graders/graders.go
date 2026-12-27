@@ -5,10 +5,10 @@
 package graders
 
 import (
-	"encoding/json"
 	"fmt"
 	"strings"
 
+	"agentgate/replay"
 	"agentgate/trajectory"
 )
 
@@ -51,7 +51,7 @@ func Grade(r Rules, t trajectory.Trial) []Violation {
 		case "assistant":
 			turns++
 			for _, tc := range m.ToolCalls {
-				key := tc.Name + string(canonical(tc.Args))
+				key := tc.Name + string(replay.Canonical(tc.Args))
 				seen[key]++
 				if seen[key] == r.LoopThreshold {
 					out = append(out, Violation{"loop", fmt.Sprintf("%s called %d times with the same arguments", tc.Name, r.LoopThreshold)})
@@ -102,14 +102,4 @@ func confirmed(r Rules, user string) bool {
 		}
 	}
 	return false
-}
-
-// canonical re-encodes JSON with sorted keys so equal arguments compare equal.
-func canonical(raw json.RawMessage) []byte {
-	var v any
-	if json.Unmarshal(raw, &v) != nil {
-		return raw
-	}
-	b, _ := json.Marshal(v) // encoding/json sorts map keys
-	return b
 }

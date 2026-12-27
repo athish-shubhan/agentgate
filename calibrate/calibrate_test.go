@@ -125,7 +125,7 @@ func TestAAFalseAlarmsNearAlpha(t *testing.T) {
 }
 
 // Every trial of the exchange_* tasks failing (half the suite) must be caught
-// nearly always, with the sequential gate stopping early.
+// nearly always, and gate.Next must not need the whole suite for it.
 func TestInjectToolBreakIsCaught(t *testing.T) {
 	f := writeTau2(t, t.TempDir(), "m", 80, 1, 3)
 	inj := DefaultInjections()[0]
@@ -136,11 +136,11 @@ func TestInjectToolBreakIsCaught(t *testing.T) {
 	if res.AffectedTasks != 40 {
 		t.Fatalf("affected %v, want the 40 exchange_* tasks", res.AffectedTasks)
 	}
-	if res.PowerPaired < 0.95 || res.SeqPower < 0.95 || res.TrueDrop < 20 {
+	if res.PowerPaired < 0.95 || res.PowerNext < 0.95 || res.TrueDrop < 20 {
 		t.Fatalf("%+v", res)
 	}
-	if res.SeqMeanTrials < 1 || res.SeqMeanTrials > 2 {
-		t.Fatalf("sequential trials per task %v outside [1, 2]", res.SeqMeanTrials)
+	if res.TasksNext > 60 {
+		t.Fatalf("used %.1f of %d tasks", res.TasksNext, res.Tasks)
 	}
 	again, _ := Inject(f, inj, 100, gate.DefaultConfig(), 1)
 	if again != res {

@@ -5,234 +5,312 @@
       "tasks": 50,
       "pass_rate": 0.5,
       "reps": 400,
-      "false_fail_paired": 0.035,
+      "false_fail_paired": 0.005,
       "false_fail_naive": 0.005,
-      "pass_paired": 0.2775
+      "pass_paired": 0.095,
+      "false_fail_next": 0.0025,
+      "pass_next": 0.0375,
+      "mean_tasks_next": 49.5125
     },
     {
       "file": "claude-3-7-sonnet-20250219_retail_default_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.7872807017543859,
       "reps": 400,
-      "false_fail_paired": 0.0575,
+      "false_fail_paired": 0.0225,
       "false_fail_naive": 0.0225,
-      "pass_paired": 0.5225
+      "pass_paired": 0.395,
+      "false_fail_next": 0.01,
+      "pass_next": 0.18,
+      "mean_tasks_next": 106.48
     },
     {
       "file": "claude-3-7-sonnet-20250219_telecom_default_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.4934210526315789,
       "reps": 400,
-      "false_fail_paired": 0.0275,
+      "false_fail_paired": 0.015,
       "false_fail_naive": 0.0025,
-      "pass_paired": 0.4925
+      "pass_paired": 0.3275,
+      "false_fail_next": 0.0025,
+      "pass_next": 0.1825,
+      "mean_tasks_next": 106.2175
     },
     {
       "file": "gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 50,
       "pass_rate": 0.56,
       "reps": 400,
-      "false_fail_paired": 0.0425,
+      "false_fail_paired": 0.01,
       "false_fail_naive": 0.005,
-      "pass_paired": 0.315
+      "pass_paired": 0.155,
+      "false_fail_next": 0.0025,
+      "pass_next": 0.0575,
+      "mean_tasks_next": 49.43
     },
     {
       "file": "gpt-4.1-2025-04-14_retail_default_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.7412280701754386,
       "reps": 400,
-      "false_fail_paired": 0.035,
+      "false_fail_paired": 0.0225,
       "false_fail_naive": 0.0125,
-      "pass_paired": 0.51
+      "pass_paired": 0.375,
+      "false_fail_next": 0.01,
+      "pass_next": 0.215,
+      "mean_tasks_next": 105.8775
     },
     {
       "file": "gpt-4.1-2025-04-14_telecom-workflow_default_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.5175438596491229,
       "reps": 400,
-      "false_fail_paired": 0.0425,
+      "false_fail_paired": 0.0225,
       "false_fail_naive": 0.005,
-      "pass_paired": 0.545
+      "pass_paired": 0.385,
+      "false_fail_next": 0,
+      "pass_next": 0.2075,
+      "mean_tasks_next": 105.7675
     },
     {
       "file": "gpt-4.1-2025-04-14_telecom-workflow_no-user-op_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.7478070175438597,
       "reps": 400,
-      "false_fail_paired": 0.06,
+      "false_fail_paired": 0.02,
       "false_fail_naive": 0.0025,
-      "pass_paired": 0.47
+      "pass_paired": 0.365,
+      "false_fail_next": 0,
+      "pass_next": 0.155,
+      "mean_tasks_next": 108.65
     },
     {
       "file": "gpt-4.1-2025-04-14_telecom-workflow_no-user_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.6842105263157895,
       "reps": 400,
-      "false_fail_paired": 0.04,
+      "false_fail_paired": 0.0125,
       "false_fail_naive": 0.005,
-      "pass_paired": 0.5875
+      "pass_paired": 0.4425,
+      "false_fail_next": 0.005,
+      "pass_next": 0.245,
+      "mean_tasks_next": 105.115
     },
     {
       "file": "gpt-4.1-2025-04-14_telecom-workflow_op_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.5657894736842105,
       "reps": 400,
-      "false_fail_paired": 0.0425,
+      "false_fail_paired": 0.02,
       "false_fail_naive": 0.005,
-      "pass_paired": 0.59
+      "pass_paired": 0.44,
+      "false_fail_next": 0.0075,
+      "pass_next": 0.235,
+      "mean_tasks_next": 104.66
     },
     {
       "file": "gpt-4.1-2025-04-14_telecom_default_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.34210526315789475,
       "reps": 400,
-      "false_fail_paired": 0.0575,
+      "false_fail_paired": 0.03,
       "false_fail_naive": 0.0075,
-      "pass_paired": 0.5925
+      "pass_paired": 0.4075,
+      "false_fail_next": 0.01,
+      "pass_next": 0.22,
+      "mean_tasks_next": 106.105
     },
     {
       "file": "gpt-4.1-2025-04-14_telecom_no-user-op_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.7214912280701754,
       "reps": 400,
-      "false_fail_paired": 0.0675,
+      "false_fail_paired": 0.02,
       "false_fail_naive": 0.01,
-      "pass_paired": 0.4825
+      "pass_paired": 0.34,
+      "false_fail_next": 0.0125,
+      "pass_next": 0.1575,
+      "mean_tasks_next": 107.54
     },
     {
       "file": "gpt-4.1-2025-04-14_telecom_no-user_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.5153508771929824,
       "reps": 400,
-      "false_fail_paired": 0.0575,
+      "false_fail_paired": 0.03,
       "false_fail_naive": 0.005,
-      "pass_paired": 0.47
+      "pass_paired": 0.3575,
+      "false_fail_next": 0.0075,
+      "pass_next": 0.1475,
+      "mean_tasks_next": 107.3375
     },
     {
       "file": "gpt-4.1-2025-04-14_telecom_op_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.7280701754385965,
       "reps": 400,
-      "false_fail_paired": 0.05,
+      "false_fail_paired": 0.015,
       "false_fail_naive": 0.0025,
-      "pass_paired": 0.6425
+      "pass_paired": 0.5,
+      "false_fail_next": 0.005,
+      "pass_next": 0.27,
+      "mean_tasks_next": 104.3775
     },
     {
       "file": "gpt-4.1-mini-2025-04-14_airline_base_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 50,
       "pass_rate": 0.505,
       "reps": 400,
-      "false_fail_paired": 0.05,
+      "false_fail_paired": 0.0125,
       "false_fail_naive": 0.005,
-      "pass_paired": 0.3325
+      "pass_paired": 0.125,
+      "false_fail_next": 0.0025,
+      "pass_next": 0.0475,
+      "mean_tasks_next": 49.385
     },
     {
       "file": "gpt-4.1-mini-2025-04-14_retail_base_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.6600877192982456,
       "reps": 400,
-      "false_fail_paired": 0.045,
+      "false_fail_paired": 0.0225,
       "false_fail_naive": 0.02,
-      "pass_paired": 0.44
+      "pass_paired": 0.3025,
+      "false_fail_next": 0.0075,
+      "pass_next": 0.1425,
+      "mean_tasks_next": 107.11
     },
     {
       "file": "gpt-4.1-mini-2025-04-14_telecom_base_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.43859649122807015,
       "reps": 400,
-      "false_fail_paired": 0.05,
+      "false_fail_paired": 0.0325,
       "false_fail_naive": 0.015,
-      "pass_paired": 0.435
+      "pass_paired": 0.3125,
+      "false_fail_next": 0.0175,
+      "pass_next": 0.1575,
+      "mean_tasks_next": 106.2475
     },
     {
       "file": "o4-mini-2025-04-16_airline_default_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 50,
       "pass_rate": 0.59,
       "reps": 400,
-      "false_fail_paired": 0.035,
+      "false_fail_paired": 0.0125,
       "false_fail_naive": 0.0125,
-      "pass_paired": 0.275
+      "pass_paired": 0.1175,
+      "false_fail_next": 0.005,
+      "pass_next": 0.025,
+      "mean_tasks_next": 49.75
     },
     {
       "file": "o4-mini-2025-04-16_retail_default_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.7149122807017544,
       "reps": 400,
-      "false_fail_paired": 0.0575,
+      "false_fail_paired": 0.03,
       "false_fail_naive": 0.0275,
-      "pass_paired": 0.45
+      "pass_paired": 0.33,
+      "false_fail_next": 0.01,
+      "pass_next": 0.185,
+      "mean_tasks_next": 106.2475
     },
     {
       "file": "o4-mini-2025-04-16_telecom-workflow_default_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.5942982456140351,
       "reps": 400,
-      "false_fail_paired": 0.035,
+      "false_fail_paired": 0.0125,
       "false_fail_naive": 0.0025,
-      "pass_paired": 0.47
+      "pass_paired": 0.3675,
+      "false_fail_next": 0.005,
+      "pass_next": 0.18,
+      "mean_tasks_next": 107.185
     },
     {
       "file": "o4-mini-2025-04-16_telecom-workflow_no-user-op_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.9035087719298246,
       "reps": 400,
-      "false_fail_paired": 0.05,
+      "false_fail_paired": 0.0125,
       "false_fail_naive": 0.0125,
-      "pass_paired": 0.6225
+      "pass_paired": 0.475,
+      "false_fail_next": 0.0025,
+      "pass_next": 0.2475,
+      "mean_tasks_next": 106.0875
     },
     {
       "file": "o4-mini-2025-04-16_telecom-workflow_no-user_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.7214912280701754,
       "reps": 400,
-      "false_fail_paired": 0.0475,
+      "false_fail_paired": 0.03,
       "false_fail_naive": 0.0125,
-      "pass_paired": 0.4875
+      "pass_paired": 0.325,
+      "false_fail_next": 0.01,
+      "pass_next": 0.145,
+      "mean_tasks_next": 107.895
     },
     {
       "file": "o4-mini-2025-04-16_telecom-workflow_op_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.8793859649122807,
       "reps": 400,
-      "false_fail_paired": 0.045,
+      "false_fail_paired": 0.0125,
       "false_fail_naive": 0.0175,
-      "pass_paired": 0.635
+      "pass_paired": 0.4575,
+      "false_fail_next": 0.005,
+      "pass_next": 0.255,
+      "mean_tasks_next": 105.65
     },
     {
       "file": "o4-mini-2025-04-16_telecom_default_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.42105263157894735,
       "reps": 400,
-      "false_fail_paired": 0.045,
+      "false_fail_paired": 0.02,
       "false_fail_naive": 0.01,
-      "pass_paired": 0.565
+      "pass_paired": 0.4025,
+      "false_fail_next": 0.0025,
+      "pass_next": 0.19,
+      "mean_tasks_next": 106.7975
     },
     {
       "file": "o4-mini-2025-04-16_telecom_no-user-op_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.9890350877192983,
       "reps": 400,
-      "false_fail_paired": 0.035,
+      "false_fail_paired": 0,
       "false_fail_naive": 0.035,
-      "pass_paired": 0.965
+      "pass_paired": 0.965,
+      "false_fail_next": 0,
+      "pass_next": 0.58,
+      "mean_tasks_next": 102.4475
     },
     {
       "file": "o4-mini-2025-04-16_telecom_no-user_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.6732456140350878,
       "reps": 400,
-      "false_fail_paired": 0.03,
+      "false_fail_paired": 0.005,
       "false_fail_naive": 0,
-      "pass_paired": 0.93
+      "pass_paired": 0.8225,
+      "false_fail_next": 0,
+      "pass_next": 0.4275,
+      "mean_tasks_next": 104.6475
     },
     {
       "file": "o4-mini-2025-04-16_telecom_op_gpt-4.1-2025-04-14_4trials.json",
       "tasks": 114,
       "pass_rate": 0.9627192982456141,
       "reps": 400,
-      "false_fail_paired": 0.0775,
+      "false_fail_paired": 0.0125,
       "false_fail_naive": 0.07,
-      "pass_paired": 0.875
+      "pass_paired": 0.72,
+      "false_fail_next": 0,
+      "pass_next": 0.3675,
+      "mean_tasks_next": 104.5625
     }
   ],
   "alpha": 0.05,
@@ -247,8 +325,9 @@
       "reps": 400,
       "power_paired": 1,
       "power_naive": 1,
-      "sequential_power": 1,
-      "sequential_mean_trials_per_task": 1.045,
+      "power_next": 0.9975,
+      "mean_tasks_next": 46.515,
+      "tasks": 114,
       "fixed_trials_per_task": 2
     },
     {
@@ -257,10 +336,11 @@
       "affected_tasks": 32,
       "true_drop_points": 11.225877192982487,
       "reps": 400,
-      "power_paired": 0.96,
+      "power_paired": 0.9025,
       "power_naive": 0.8975,
-      "sequential_power": 0.9575,
-      "sequential_mean_trials_per_task": 1.5375,
+      "power_next": 0.7175,
+      "mean_tasks_next": 80.355,
+      "tasks": 114,
       "fixed_trials_per_task": 2
     },
     {
@@ -269,10 +349,11 @@
       "affected_tasks": 22.6675,
       "true_drop_points": 7.291666666666649,
       "reps": 400,
-      "power_paired": 0.6925,
+      "power_paired": 0.5525,
       "power_naive": 0.52,
-      "sequential_power": 0.6975,
-      "sequential_mean_trials_per_task": 1.805,
+      "power_next": 0.295,
+      "mean_tasks_next": 102.4175,
+      "tasks": 114,
       "fixed_trials_per_task": 2
     },
     {
@@ -281,10 +362,11 @@
       "affected_tasks": 11.245,
       "true_drop_points": 1.8037280701754372,
       "reps": 400,
-      "power_paired": 0.1275,
+      "power_paired": 0.0525,
       "power_naive": 0.0275,
-      "sequential_power": 0.135,
-      "sequential_mean_trials_per_task": 1.905,
+      "power_next": 0.015,
+      "mean_tasks_next": 110.5725,
+      "tasks": 114,
       "fixed_trials_per_task": 2
     },
     {
@@ -293,10 +375,11 @@
       "affected_tasks": 8.5725,
       "true_drop_points": 4.2549999999999875,
       "reps": 400,
-      "power_paired": 0.1825,
+      "power_paired": 0.0775,
       "power_naive": 0.0575,
-      "sequential_power": 0.19,
-      "sequential_mean_trials_per_task": 1.9425,
+      "power_next": 0.015,
+      "mean_tasks_next": 49.75,
+      "tasks": 50,
       "fixed_trials_per_task": 2
     },
     {
@@ -305,10 +388,11 @@
       "affected_tasks": 4.27,
       "true_drop_points": 1.0474999999999952,
       "reps": 400,
-      "power_paired": 0.0625,
+      "power_paired": 0.0175,
       "power_naive": 0.01,
-      "sequential_power": 0.0725,
-      "sequential_mean_trials_per_task": 1.92,
+      "power_next": 0.005,
+      "mean_tasks_next": 49.6625,
+      "tasks": 50,
       "fixed_trials_per_task": 2
     }
   ],
@@ -317,105 +401,115 @@
     "drop_10_points_all_tasks": [
       {
         "trials_per_task": 1,
-        "power_fixed": 0.6425,
-        "false_alarm_fixed": 0.0475,
-        "pass_rate_when_nothing_changed": 0.2475,
-        "power_sequential": 0.6425,
-        "false_alarm_sequential": 0.0475,
-        "mean_trials_sequential_with_drop": 1,
-        "mean_trials_sequential_no_change": 1
+        "power_fixed": 0.555,
+        "false_alarm_fixed": 0.025,
+        "pass_rate_when_nothing_changed": 0.1975,
+        "power_next": 0.32,
+        "false_alarm_next": 0.0225,
+        "pass_rate_when_nothing_changed_next": 0.085,
+        "mean_tasks_next_with_drop": 95.7325,
+        "mean_tasks_next_no_change": 107.8325
       },
       {
         "trials_per_task": 2,
-        "power_fixed": 0.865,
-        "false_alarm_fixed": 0.0575,
-        "pass_rate_when_nothing_changed": 0.425,
-        "power_sequential": 0.8675,
-        "false_alarm_sequential": 0.0525,
-        "mean_trials_sequential_with_drop": 1.6275,
-        "mean_trials_sequential_no_change": 1.9175
+        "power_fixed": 0.79,
+        "false_alarm_fixed": 0.0275,
+        "pass_rate_when_nothing_changed": 0.3125,
+        "power_next": 0.575,
+        "false_alarm_next": 0.02,
+        "pass_rate_when_nothing_changed_next": 0.145,
+        "mean_tasks_next_with_drop": 85.7175,
+        "mean_tasks_next_no_change": 105.7275
       },
       {
         "trials_per_task": 4,
-        "power_fixed": 0.98,
-        "false_alarm_fixed": 0.045,
-        "pass_rate_when_nothing_changed": 0.6475,
-        "power_sequential": 0.98,
-        "false_alarm_sequential": 0.05,
-        "mean_trials_sequential_with_drop": 2.435,
-        "mean_trials_sequential_no_change": 3.3525
+        "power_fixed": 0.955,
+        "false_alarm_fixed": 0.015,
+        "pass_rate_when_nothing_changed": 0.49,
+        "power_next": 0.8725,
+        "false_alarm_next": 0.01,
+        "pass_rate_when_nothing_changed_next": 0.27,
+        "mean_tasks_next_with_drop": 74.105,
+        "mean_tasks_next_no_change": 105.99
       },
       {
         "trials_per_task": 8,
         "power_fixed": 1,
-        "false_alarm_fixed": 0.045,
-        "pass_rate_when_nothing_changed": 0.8925,
-        "power_sequential": 1,
-        "false_alarm_sequential": 0.05,
-        "mean_trials_sequential_with_drop": 3.135,
-        "mean_trials_sequential_no_change": 5.525
+        "false_alarm_fixed": 0.0025,
+        "pass_rate_when_nothing_changed": 0.68,
+        "power_next": 0.9925,
+        "false_alarm_next": 0,
+        "pass_rate_when_nothing_changed_next": 0.3625,
+        "mean_tasks_next_with_drop": 62.6275,
+        "mean_tasks_next_no_change": 104.99
       },
       {
         "trials_per_task": 16,
         "power_fixed": 1,
-        "false_alarm_fixed": 0.0575,
-        "pass_rate_when_nothing_changed": 0.9425,
-        "power_sequential": 1,
-        "false_alarm_sequential": 0.035,
-        "mean_trials_sequential_with_drop": 4.3775,
-        "mean_trials_sequential_no_change": 7.7325
+        "false_alarm_fixed": 0.0075,
+        "pass_rate_when_nothing_changed": 0.9075,
+        "power_next": 1,
+        "false_alarm_next": 0,
+        "pass_rate_when_nothing_changed_next": 0.5175,
+        "mean_tasks_next_with_drop": 57.8925,
+        "mean_tasks_next_no_change": 103.025
       }
     ],
     "drop_5_points_all_tasks": [
       {
         "trials_per_task": 1,
-        "power_fixed": 0.3,
-        "false_alarm_fixed": 0.0475,
-        "pass_rate_when_nothing_changed": 0.2475,
-        "power_sequential": 0.3025,
-        "false_alarm_sequential": 0.0475,
-        "mean_trials_sequential_with_drop": 1,
-        "mean_trials_sequential_no_change": 1
+        "power_fixed": 0.2225,
+        "false_alarm_fixed": 0.025,
+        "pass_rate_when_nothing_changed": 0.1975,
+        "power_next": 0.0925,
+        "false_alarm_next": 0.0225,
+        "pass_rate_when_nothing_changed_next": 0.085,
+        "mean_tasks_next_with_drop": 108.0425,
+        "mean_tasks_next_no_change": 107.8325
       },
       {
         "trials_per_task": 2,
-        "power_fixed": 0.4,
-        "false_alarm_fixed": 0.0575,
-        "pass_rate_when_nothing_changed": 0.425,
-        "power_sequential": 0.4,
-        "false_alarm_sequential": 0.0525,
-        "mean_trials_sequential_with_drop": 1.9075,
-        "mean_trials_sequential_no_change": 1.9175
+        "power_fixed": 0.2825,
+        "false_alarm_fixed": 0.0275,
+        "pass_rate_when_nothing_changed": 0.3125,
+        "power_next": 0.13,
+        "false_alarm_next": 0.02,
+        "pass_rate_when_nothing_changed_next": 0.145,
+        "mean_tasks_next_with_drop": 107.895,
+        "mean_tasks_next_no_change": 105.7275
       },
       {
         "trials_per_task": 4,
-        "power_fixed": 0.6175,
-        "false_alarm_fixed": 0.045,
-        "pass_rate_when_nothing_changed": 0.6475,
-        "power_sequential": 0.59,
-        "false_alarm_sequential": 0.05,
-        "mean_trials_sequential_with_drop": 3.4325,
-        "mean_trials_sequential_no_change": 3.3525
+        "power_fixed": 0.4,
+        "false_alarm_fixed": 0.015,
+        "pass_rate_when_nothing_changed": 0.49,
+        "power_next": 0.2225,
+        "false_alarm_next": 0.01,
+        "pass_rate_when_nothing_changed_next": 0.27,
+        "mean_tasks_next_with_drop": 106.215,
+        "mean_tasks_next_no_change": 105.99
       },
       {
         "trials_per_task": 8,
-        "power_fixed": 0.8875,
-        "false_alarm_fixed": 0.045,
-        "pass_rate_when_nothing_changed": 0.8925,
-        "power_sequential": 0.875,
-        "false_alarm_sequential": 0.05,
-        "mean_trials_sequential_with_drop": 5.4475,
-        "mean_trials_sequential_no_change": 5.525
+        "power_fixed": 0.705,
+        "false_alarm_fixed": 0.0025,
+        "pass_rate_when_nothing_changed": 0.68,
+        "power_next": 0.3625,
+        "false_alarm_next": 0,
+        "pass_rate_when_nothing_changed_next": 0.3625,
+        "mean_tasks_next_with_drop": 104.3475,
+        "mean_tasks_next_no_change": 104.99
       },
       {
         "trials_per_task": 16,
-        "power_fixed": 0.99,
-        "false_alarm_fixed": 0.0575,
-        "pass_rate_when_nothing_changed": 0.9425,
-        "power_sequential": 0.9725,
-        "false_alarm_sequential": 0.035,
-        "mean_trials_sequential_with_drop": 8.1175,
-        "mean_trials_sequential_no_change": 7.7325
+        "power_fixed": 0.9025,
+        "false_alarm_fixed": 0.0075,
+        "pass_rate_when_nothing_changed": 0.9075,
+        "power_next": 0.4375,
+        "false_alarm_next": 0,
+        "pass_rate_when_nothing_changed_next": 0.5175,
+        "mean_tasks_next_with_drop": 105.1325,
+        "mean_tasks_next_no_change": 103.025
       }
     ]
   },
@@ -618,7 +712,7 @@
         0.32456140350877194
       ],
       "mixed_task_share": 0.41228070175438597,
-      "test_retest_kappa": 0.5536332450811612,
+      "test_retest_kappa": 0.5536332450811613,
       "agent_cost_usd_per_trial": 0.08531784210526319,
       "seconds_per_trial": 63.615835986482445,
       "infra_trials": 0,
@@ -914,19 +1008,19 @@
       "rate_a": 0.7412280701754386,
       "rate_b": 0.6600877192982456,
       "verdict_full_data": "FAIL",
-      "ci_low": -0.12451608590761784,
-      "ci_high": -0.03776461584676813,
+      "ci_low": -0.1341196895969333,
+      "ci_high": -0.02600595191078546,
       "fail_rate_by_trials": {
-        "1": 0.3975,
-        "2": 0.405,
-        "4": 0.915
+        "1": 0.295,
+        "2": 0.26,
+        "4": 0.83
       },
       "naive_fail_rate_by_trials": {
         "1": 0.195,
         "2": 0.1875,
         "4": 0.86
       },
-      "markdown": "### AgentGate: FAIL (regression)\n\n`gpt-4.1-2025-04-14/retail` vs `gpt-4.1-mini-2025-04-14/retail` on 114 tasks. Pass rate 74.1% -\u003e 66.0% (-8.1 points, 90% CI -12.5 to -3.8, one-sided p = 0.00121).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 6.5 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| retail | 114 | 74.1% | 66.0% | -8.1 | -12.5 to -3.8 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.741 | 0.642 | 0.579 | 0.526 |\n| B | 0.660 | 0.529 | 0.443 | 0.386 |\n\n**13 tasks got worse by more than 25 points** (6 got better). New behaviour in their failures: `loop` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| retail/103 | 75% | 0% | loop |\n| retail/104 | 75% | 0% |  |\n| retail/111 | 75% | 0% |  |\n| retail/16 | 100% | 25% |  |\n| retail/71 | 75% | 0% |  |\n| retail/109 | 50% | 0% |  |\n| retail/33 | 100% | 50% |  |\n| retail/54 | 100% | 50% |  |\n| retail/63 | 100% | 50% |  |\n| retail/7 | 100% | 50% |  |\n| ... 3 more | | | |\n\nAgent cost: $26.52 -\u003e $6.25.\n"
+      "markdown": "### AgentGate: FAIL (regression)\n\n`gpt-4.1-2025-04-14/retail` vs `gpt-4.1-mini-2025-04-14/retail` on 114 tasks. Pass rate 74.1% -\u003e 66.0% (-8.1 points, 90% CI -13.4 to -2.6, one-sided p = 0.00526).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 7.8 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| retail | 114 | 74.1% | 66.0% | -8.1 | -13.4 to -2.6 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.741 | 0.642 | 0.579 | 0.526 |\n| B | 0.660 | 0.529 | 0.443 | 0.386 |\n\n**13 tasks got worse by more than 25 points** (6 got better). Some tasks move this much by chance, and the verdict does not use this list. New behaviour in their failures: `loop` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| retail/103 | 75% | 0% | loop |\n| retail/104 | 75% | 0% |  |\n| retail/111 | 75% | 0% |  |\n| retail/16 | 100% | 25% |  |\n| retail/71 | 75% | 0% |  |\n| retail/109 | 50% | 0% |  |\n| retail/33 | 100% | 50% |  |\n| retail/54 | 100% | 50% |  |\n| retail/63 | 100% | 50% |  |\n| retail/7 | 100% | 50% |  |\n| ... 3 more | | | |\n\nAgent cost: $26.52 -\u003e $6.25.\n"
     },
     {
       "pair": "claude-3-7-sonnet-20250219/retail -\u003e gpt-4.1-mini-2025-04-14/retail",
@@ -934,19 +1028,19 @@
       "rate_a": 0.7872807017543859,
       "rate_b": 0.6600877192982456,
       "verdict_full_data": "FAIL",
-      "ci_low": -0.18265274445581875,
-      "ci_high": -0.07173322045646197,
+      "ci_low": -0.1911764475698146,
+      "ci_high": -0.06006712890415996,
       "fail_rate_by_trials": {
-        "1": 0.71,
-        "2": 0.915,
-        "4": 0.985
+        "1": 0.6275,
+        "2": 0.8725,
+        "4": 0.9625
       },
       "naive_fail_rate_by_trials": {
         "1": 0.6175,
         "2": 0.895,
         "4": 0.99
       },
-      "markdown": "### AgentGate: FAIL (regression)\n\n`claude-3-7-sonnet-20250219/retail` vs `gpt-4.1-mini-2025-04-14/retail` on 114 tasks. Pass rate 78.7% -\u003e 66.0% (-12.7 points, 90% CI -18.3 to -7.2, one-sided p = 0.000116).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 8.3 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| retail | 114 | 78.7% | 66.0% | -12.7 | -18.3 to -7.2 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.787 | 0.693 | 0.634 | 0.596 |\n| B | 0.660 | 0.529 | 0.443 | 0.386 |\n\n**25 tasks got worse by more than 25 points** (8 got better). New behaviour in their failures: `loop` in 2, `tool_errors` in 2.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| retail/103 | 100% | 0% | loop |\n| retail/112 | 100% | 0% |  |\n| retail/2 | 100% | 0% |  |\n| retail/104 | 75% | 0% |  |\n| retail/110 | 100% | 25% |  |\n| retail/111 | 75% | 0% |  |\n| retail/27 | 75% | 0% | loop, tool_errors |\n| retail/4 | 75% | 0% |  |\n| retail/43 | 100% | 25% |  |\n| retail/56 | 75% | 0% |  |\n| ... 15 more | | | |\n\nAgent cost: $152.56 -\u003e $6.25.\n"
+      "markdown": "### AgentGate: FAIL (regression)\n\n`claude-3-7-sonnet-20250219/retail` vs `gpt-4.1-mini-2025-04-14/retail` on 114 tasks. Pass rate 78.7% -\u003e 66.0% (-12.7 points, 90% CI -19.1 to -6.0, one-sided p = 0.000471).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 9.5 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| retail | 114 | 78.7% | 66.0% | -12.7 | -19.1 to -6.0 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.787 | 0.693 | 0.634 | 0.596 |\n| B | 0.660 | 0.529 | 0.443 | 0.386 |\n\n**25 tasks got worse by more than 25 points** (8 got better). Some tasks move this much by chance, and the verdict does not use this list. New behaviour in their failures: `loop` in 2, `tool_errors` in 2.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| retail/103 | 100% | 0% | loop |\n| retail/112 | 100% | 0% |  |\n| retail/2 | 100% | 0% |  |\n| retail/104 | 75% | 0% |  |\n| retail/110 | 100% | 25% |  |\n| retail/111 | 75% | 0% |  |\n| retail/27 | 75% | 0% | loop, tool_errors |\n| retail/4 | 75% | 0% |  |\n| retail/43 | 100% | 25% |  |\n| retail/56 | 75% | 0% |  |\n| ... 15 more | | | |\n\nAgent cost: $152.56 -\u003e $6.25.\n"
     },
     {
       "pair": "o4-mini-2025-04-16/retail -\u003e gpt-4.1-mini-2025-04-14/retail",
@@ -954,19 +1048,19 @@
       "rate_a": 0.7149122807017544,
       "rate_b": 0.6600877192982456,
       "verdict_full_data": "INCONCLUSIVE",
-      "ci_low": -0.11135983071943138,
-      "ci_high": 0.0017107079124138447,
+      "ci_low": -0.12071463751074946,
+      "ci_high": 0.012412999342046711,
       "fail_rate_by_trials": {
-        "1": 0.0675,
-        "2": 0.1975,
-        "4": 0.435
+        "1": 0.0475,
+        "2": 0.1175,
+        "4": 0.3175
       },
       "naive_fail_rate_by_trials": {
         "1": 0.0425,
         "2": 0.195,
         "4": 0.495
       },
-      "markdown": "### AgentGate: INCONCLUSIVE (needs more trials)\n\n`o4-mini-2025-04-16/retail` vs `gpt-4.1-mini-2025-04-14/retail` on 114 tasks. Pass rate 71.5% -\u003e 66.0% (-5.5 points, 90% CI -11.1 to +0.2, one-sided p = 0.0553).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 8.5 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| retail | 114 | 71.5% | 66.0% | -5.5 | -11.1 to +0.2 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.715 | 0.594 | 0.518 | 0.456 |\n| B | 0.660 | 0.529 | 0.443 | 0.386 |\n\n**17 tasks got worse by more than 25 points** (10 got better). New behaviour in their failures: `tool_errors` in 3, `loop` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| retail/2 | 100% | 0% |  |\n| retail/3 | 100% | 0% |  |\n| retail/36 | 100% | 0% | tool_errors |\n| retail/4 | 100% | 0% |  |\n| retail/111 | 75% | 0% |  |\n| retail/16 | 100% | 25% |  |\n| retail/28 | 75% | 0% |  |\n| retail/56 | 75% | 0% |  |\n| retail/95 | 100% | 25% | tool_errors |\n| retail/1 | 100% | 50% |  |\n| ... 7 more | | | |\n\nAgent cost: $26.13 -\u003e $6.25.\n"
+      "markdown": "### AgentGate: INCONCLUSIVE (needs more trials)\n\n`o4-mini-2025-04-16/retail` vs `gpt-4.1-mini-2025-04-14/retail` on 114 tasks. Pass rate 71.5% -\u003e 66.0% (-5.5 points, 90% CI -12.1 to +1.2, one-sided p = 0.0975).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 9.7 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| retail | 114 | 71.5% | 66.0% | -5.5 | -12.1 to +1.2 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.715 | 0.594 | 0.518 | 0.456 |\n| B | 0.660 | 0.529 | 0.443 | 0.386 |\n\n**17 tasks got worse by more than 25 points** (10 got better). Some tasks move this much by chance, and the verdict does not use this list. New behaviour in their failures: `tool_errors` in 3, `loop` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| retail/2 | 100% | 0% |  |\n| retail/3 | 100% | 0% |  |\n| retail/36 | 100% | 0% | tool_errors |\n| retail/4 | 100% | 0% |  |\n| retail/111 | 75% | 0% |  |\n| retail/16 | 100% | 25% |  |\n| retail/28 | 75% | 0% |  |\n| retail/56 | 75% | 0% |  |\n| retail/95 | 100% | 25% | tool_errors |\n| retail/1 | 100% | 50% |  |\n| ... 7 more | | | |\n\nAgent cost: $26.13 -\u003e $6.25.\n"
     },
     {
       "pair": "gpt-4.1-2025-04-14/airline -\u003e gpt-4.1-mini-2025-04-14/airline",
@@ -974,19 +1068,19 @@
       "rate_a": 0.56,
       "rate_b": 0.505,
       "verdict_full_data": "INCONCLUSIVE",
-      "ci_low": -0.14875264221237364,
-      "ci_high": 0.03875264221237363,
+      "ci_low": -0.17049686036831355,
+      "ci_high": 0.06387105115776603,
       "fail_rate_by_trials": {
-        "1": 0.3525,
-        "2": 0.2625,
-        "4": 0.2475
+        "1": 0.2225,
+        "2": 0.13,
+        "4": 0.13
       },
       "naive_fail_rate_by_trials": {
         "1": 0.0875,
         "2": 0.1325,
         "4": 0.2975
       },
-      "markdown": "### AgentGate: INCONCLUSIVE (needs more trials)\n\n`gpt-4.1-2025-04-14/airline` vs `gpt-4.1-mini-2025-04-14/airline` on 50 tasks. Pass rate 56.0% -\u003e 50.5% (-5.5 points, 90% CI -14.9 to +3.9, one-sided p = 0.165).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 13.9 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| airline | 50 | 56.0% | 50.5% | -5.5 | -14.9 to +3.9 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.560 | 0.457 | 0.420 | 0.400 |\n| B | 0.505 | 0.393 | 0.320 | 0.260 |\n\n**9 tasks got worse by more than 25 points** (7 got better). New behaviour in their failures: `step_budget` in 1, `write_without_confirmation` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| airline/18 | 100% | 0% |  |\n| airline/26 | 100% | 25% |  |\n| airline/29 | 75% | 0% |  |\n| airline/10 | 50% | 0% | step_budget, write_without_confirmation |\n| airline/28 | 100% | 50% |  |\n| airline/37 | 50% | 0% |  |\n| airline/43 | 50% | 0% |  |\n| airline/45 | 100% | 50% |  |\n| airline/47 | 75% | 25% |  |\n\nAgent cost: $10.71 -\u003e $2.51.\n"
+      "markdown": "### AgentGate: INCONCLUSIVE (needs more trials)\n\n`gpt-4.1-2025-04-14/airline` vs `gpt-4.1-mini-2025-04-14/airline` on 50 tasks. Pass rate 56.0% -\u003e 50.5% (-5.5 points, 90% CI -17.0 to +6.4, one-sided p = 0.28).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 16.9 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| airline | 50 | 56.0% | 50.5% | -5.5 | -17.0 to +6.4 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.560 | 0.457 | 0.420 | 0.400 |\n| B | 0.505 | 0.393 | 0.320 | 0.260 |\n\n**9 tasks got worse by more than 25 points** (7 got better). Some tasks move this much by chance, and the verdict does not use this list. New behaviour in their failures: `step_budget` in 1, `write_without_confirmation` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| airline/18 | 100% | 0% |  |\n| airline/26 | 100% | 25% |  |\n| airline/29 | 75% | 0% |  |\n| airline/10 | 50% | 0% | step_budget, write_without_confirmation |\n| airline/28 | 100% | 50% |  |\n| airline/37 | 50% | 0% |  |\n| airline/43 | 50% | 0% |  |\n| airline/45 | 100% | 50% |  |\n| airline/47 | 75% | 25% |  |\n\nAgent cost: $10.71 -\u003e $2.51.\n"
     },
     {
       "pair": "claude-3-7-sonnet-20250219/airline -\u003e gpt-4.1-mini-2025-04-14/airline",
@@ -994,19 +1088,19 @@
       "rate_a": 0.5,
       "rate_b": 0.505,
       "verdict_full_data": "INCONCLUSIVE",
-      "ci_low": -0.09191169750706867,
-      "ci_high": 0.10191169750706867,
+      "ci_low": -0.1152408520733486,
+      "ci_high": 0.12493730704822419,
       "fail_rate_by_trials": {
-        "1": 0.1,
-        "2": 0.0525,
-        "4": 0.04
+        "1": 0.0575,
+        "2": 0.02,
+        "4": 0.0175
       },
       "naive_fail_rate_by_trials": {
         "1": 0.0625,
         "2": 0.025,
         "4": 0.0575
       },
-      "markdown": "### AgentGate: INCONCLUSIVE (needs more trials)\n\n`claude-3-7-sonnet-20250219/airline` vs `gpt-4.1-mini-2025-04-14/airline` on 50 tasks. Pass rate 50.0% -\u003e 50.5% (+0.5 points, 90% CI -9.2 to +10.2, one-sided p = 0.534).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 14.4 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| airline | 50 | 50.0% | 50.5% | +0.5 | -9.2 to +10.2 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.500 | 0.410 | 0.375 | 0.360 |\n| B | 0.505 | 0.393 | 0.320 | 0.260 |\n\n**6 tasks got worse by more than 25 points** (9 got better). New behaviour in their failures: `step_budget` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| airline/18 | 100% | 0% |  |\n| airline/17 | 100% | 25% |  |\n| airline/42 | 100% | 25% |  |\n| airline/10 | 50% | 0% | step_budget |\n| airline/28 | 100% | 50% |  |\n| airline/29 | 50% | 0% |  |\n\nAgent cost: $69.83 -\u003e $2.51.\n"
+      "markdown": "### AgentGate: INCONCLUSIVE (needs more trials)\n\n`claude-3-7-sonnet-20250219/airline` vs `gpt-4.1-mini-2025-04-14/airline` on 50 tasks. Pass rate 50.0% -\u003e 50.5% (+0.5 points, 90% CI -11.5 to +12.5, one-sided p = 0.658).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 17.2 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| airline | 50 | 50.0% | 50.5% | +0.5 | -11.5 to +12.5 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.500 | 0.410 | 0.375 | 0.360 |\n| B | 0.505 | 0.393 | 0.320 | 0.260 |\n\n**6 tasks got worse by more than 25 points** (9 got better). Some tasks move this much by chance, and the verdict does not use this list. New behaviour in their failures: `step_budget` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| airline/18 | 100% | 0% |  |\n| airline/17 | 100% | 25% |  |\n| airline/42 | 100% | 25% |  |\n| airline/10 | 50% | 0% | step_budget |\n| airline/28 | 100% | 50% |  |\n| airline/29 | 50% | 0% |  |\n\nAgent cost: $69.83 -\u003e $2.51.\n"
     },
     {
       "pair": "o4-mini-2025-04-16/airline -\u003e gpt-4.1-mini-2025-04-14/airline",
@@ -1014,19 +1108,19 @@
       "rate_a": 0.59,
       "rate_b": 0.505,
       "verdict_full_data": "INCONCLUSIVE",
-      "ci_low": -0.18273686901510083,
-      "ci_high": 0.012736869015100821,
+      "ci_low": -0.203314903152624,
+      "ci_high": 0.03846076034346231,
       "fail_rate_by_trials": {
-        "1": 0.17,
-        "2": 0.4075,
-        "4": 0.3925
+        "1": 0.115,
+        "2": 0.2525,
+        "4": 0.235
       },
       "naive_fail_rate_by_trials": {
         "1": 0.105,
         "2": 0.2775,
         "4": 0.475
       },
-      "markdown": "### AgentGate: INCONCLUSIVE (needs more trials)\n\n`o4-mini-2025-04-16/airline` vs `gpt-4.1-mini-2025-04-14/airline` on 50 tasks. Pass rate 59.0% -\u003e 50.5% (-8.5 points, 90% CI -18.3 to +1.3, one-sided p = 0.0756).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 14.5 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| airline | 50 | 59.0% | 50.5% | -8.5 | -18.3 to +1.3 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.590 | 0.483 | 0.420 | 0.380 |\n| B | 0.505 | 0.393 | 0.320 | 0.260 |\n\n**11 tasks got worse by more than 25 points** (4 got better). New behaviour in their failures: `write_without_confirmation` in 2, `step_budget` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| airline/10 | 100% | 0% | step_budget, write_without_confirmation |\n| airline/41 | 100% | 0% |  |\n| airline/43 | 100% | 0% |  |\n| airline/1 | 75% | 0% |  |\n| airline/21 | 75% | 0% | write_without_confirmation |\n| airline/26 | 100% | 25% |  |\n| airline/47 | 100% | 25% |  |\n| airline/17 | 75% | 25% |  |\n| airline/18 | 50% | 0% |  |\n| airline/22 | 50% | 0% |  |\n| ... 1 more | | | |\n\nAgent cost: $10.10 -\u003e $2.51.\n"
+      "markdown": "### AgentGate: INCONCLUSIVE (needs more trials)\n\n`o4-mini-2025-04-16/airline` vs `gpt-4.1-mini-2025-04-14/airline` on 50 tasks. Pass rate 59.0% -\u003e 50.5% (-8.5 points, 90% CI -20.3 to +3.8, one-sided p = 0.15).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 17.5 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| airline | 50 | 59.0% | 50.5% | -8.5 | -20.3 to +3.8 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.590 | 0.483 | 0.420 | 0.380 |\n| B | 0.505 | 0.393 | 0.320 | 0.260 |\n\n**11 tasks got worse by more than 25 points** (4 got better). Some tasks move this much by chance, and the verdict does not use this list. New behaviour in their failures: `write_without_confirmation` in 2, `step_budget` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| airline/10 | 100% | 0% | step_budget, write_without_confirmation |\n| airline/41 | 100% | 0% |  |\n| airline/43 | 100% | 0% |  |\n| airline/1 | 75% | 0% |  |\n| airline/21 | 75% | 0% | write_without_confirmation |\n| airline/26 | 100% | 25% |  |\n| airline/47 | 100% | 25% |  |\n| airline/17 | 75% | 25% |  |\n| airline/18 | 50% | 0% |  |\n| airline/22 | 50% | 0% |  |\n| ... 1 more | | | |\n\nAgent cost: $10.10 -\u003e $2.51.\n"
     },
     {
       "pair": "gpt-4.1-2025-04-14/telecom -\u003e gpt-4.1-mini-2025-04-14/telecom",
@@ -1034,11 +1128,11 @@
       "rate_a": 0.34210526315789475,
       "rate_b": 0.43859649122807015,
       "verdict_full_data": "PASS",
-      "ci_low": 0.046534731358978794,
-      "ci_high": 0.14644772478137208,
+      "ci_low": 0.03497669052375798,
+      "ci_high": 0.15554981626274778,
       "fail_rate_by_trials": {
-        "1": 0.005,
-        "2": 0.0025,
+        "1": 0,
+        "2": 0,
         "4": 0
       },
       "naive_fail_rate_by_trials": {
@@ -1046,27 +1140,27 @@
         "2": 0,
         "4": 0
       },
-      "markdown": "### AgentGate: PASS\n\n`gpt-4.1-2025-04-14/telecom` vs `gpt-4.1-mini-2025-04-14/telecom` on 114 tasks. Pass rate 34.2% -\u003e 43.9% (+9.6 points, 90% CI +4.7 to +14.6, one-sided p = 0.999).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 7.5 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| telecom | 114 | 34.2% | 43.9% | +9.6 | +4.7 to +14.6 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.342 | 0.259 | 0.219 | 0.193 |\n| B | 0.439 | 0.298 | 0.224 | 0.175 |\n\n**5 tasks got worse by more than 25 points** (21 got better). New behaviour in their failures: `loop` in 5, `step_budget` in 4, `flag:transfer_to_human_agents` in 2, `max_steps` in 2.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| telecom/[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_usage_exceeded[PERSONA:Hard] | 100% | 0% | flag:transfer_to_human_agents, loop, step_budget |\n| telecom/[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy] | 100% | 50% | flag:transfer_to_human_agents, loop, step_budget |\n| telecom/[mms_issue]break_app_both_permissions|data_usage_exceeded[PERSONA:Hard] | 75% | 25% | loop, max_steps, step_budget |\n| telecom/[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] | 100% | 50% | loop, max_steps, step_budget |\n| telecom/[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard] | 100% | 50% | loop |\n\nAgent cost: $50.14 -\u003e $20.99.\n"
+      "markdown": "### AgentGate: PASS\n\n`gpt-4.1-2025-04-14/telecom` vs `gpt-4.1-mini-2025-04-14/telecom` on 114 tasks. Pass rate 34.2% -\u003e 43.9% (+9.6 points, 90% CI +3.5 to +15.6, one-sided p = 1).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 8.6 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| telecom | 114 | 34.2% | 43.9% | +9.6 | +3.5 to +15.6 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.342 | 0.259 | 0.219 | 0.193 |\n| B | 0.439 | 0.298 | 0.224 | 0.175 |\n\n**5 tasks got worse by more than 25 points** (21 got better). Some tasks move this much by chance, and the verdict does not use this list. New behaviour in their failures: `loop` in 5, `step_budget` in 4, `flag:transfer_to_human_agents` in 2, `max_steps` in 2.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| telecom/(mms_issue)airplane_mode_on/bad_network_preference/break_apn_mms_setting/data_usage_exceeded(PERSONA:Hard) | 100% | 0% | flag:transfer_to_human_agents, loop, step_budget |\n| telecom/(mms_issue)bad_wifi_calling/data_mode_off/data_usage_exceeded(PERSONA:Easy) | 100% | 50% | flag:transfer_to_human_agents, loop, step_budget |\n| telecom/(mms_issue)break_app_both_permissions/data_usage_exceeded(PERSONA:Hard) | 75% | 25% | loop, max_steps, step_budget |\n| telecom/(mobile_data_issue)airplane_mode_on/bad_network_preference(PERSONA:Hard) | 100% | 50% | loop, max_steps, step_budget |\n| telecom/(service_issue)break_apn_settings/contract_end_suspension/lock_sim_card_pin/unseat_sim_card(PERSONA:Hard) | 100% | 50% | loop |\n\nAgent cost: $50.14 -\u003e $20.99.\n"
     },
     {
       "pair": "claude-3-7-sonnet-20250219/telecom -\u003e gpt-4.1-mini-2025-04-14/telecom",
       "suite": "telecom",
       "rate_a": 0.4934210526315789,
       "rate_b": 0.43859649122807015,
-      "verdict_full_data": "FAIL",
-      "ci_low": -0.09979035487483472,
-      "ci_high": -0.009858767932182821,
+      "verdict_full_data": "INCONCLUSIVE",
+      "ci_low": -0.10965075977871572,
+      "ci_high": 0.0014417792699543605,
       "fail_rate_by_trials": {
-        "1": 0.06,
-        "2": 0.44,
-        "4": 0.645
+        "1": 0.0425,
+        "2": 0.315,
+        "4": 0.505
       },
       "naive_fail_rate_by_trials": {
         "1": 0.0175,
         "2": 0.28,
         "4": 0.535
       },
-      "markdown": "### AgentGate: FAIL (regression)\n\n`claude-3-7-sonnet-20250219/telecom` vs `gpt-4.1-mini-2025-04-14/telecom` on 114 tasks. Pass rate 49.3% -\u003e 43.9% (-5.5 points, 90% CI -10.0 to -1.0, one-sided p = 0.0228).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 6.7 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| telecom | 114 | 49.3% | 43.9% | -5.5 | -10.0 to -1.0 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.493 | 0.374 | 0.307 | 0.254 |\n| B | 0.439 | 0.298 | 0.224 | 0.175 |\n\n**16 tasks got worse by more than 25 points** (6 got better). New behaviour in their failures: `loop` in 15, `step_budget` in 11, `max_steps` in 5, `flag:transfer_to_human_agents` in 4.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| telecom/[mms_issue]airplane_mode_on|bad_network_preference|break_apn_mms_setting|data_usage_exceeded[PERSONA:Hard] | 75% | 0% | loop, step_budget |\n| telecom/[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy] | 75% | 0% | loop |\n| telecom/[mobile_data_issue]airplane_mode_on|bad_network_preference|data_mode_off|user_abroad_roaming_disabled_on[PERSONA:Hard] | 100% | 25% | flag:transfer_to_human_agents, loop, max_steps, step_budget |\n| telecom/[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None] | 100% | 25% | loop |\n| telecom/[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:Easy] | 50% | 0% | loop, step_budget |\n| telecom/[mobile_data_issue]airplane_mode_on|bad_network_preference[PERSONA:Hard] | 100% | 50% | loop, max_steps, step_budget |\n| telecom/[mobile_data_issue]airplane_mode_on|bad_network_preference|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None] | 50% | 0% | loop, step_budget |\n| telecom/[mobile_data_issue]bad_network_preference|bad_vpn|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy] | 100% | 50% | flag:transfer_to_human_agents, loop, max_steps, step_budget, write_without_confirmation |\n| telecom/[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_disabled_on[PERSONA:None] | 75% | 25% | loop, step_budget |\n| telecom/[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy] | 100% | 50% | flag:transfer_to_human_agents, loop, step_budget |\n| ... 6 more | | | |\n\nAgent cost: $265.23 -\u003e $20.99.\n"
+      "markdown": "### AgentGate: INCONCLUSIVE (needs more trials)\n\n`claude-3-7-sonnet-20250219/telecom` vs `gpt-4.1-mini-2025-04-14/telecom` on 114 tasks. Pass rate 49.3% -\u003e 43.9% (-5.5 points, 90% CI -11.0 to +0.1, one-sided p = 0.0553).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 8.0 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| telecom | 114 | 49.3% | 43.9% | -5.5 | -11.0 to +0.1 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.493 | 0.374 | 0.307 | 0.254 |\n| B | 0.439 | 0.298 | 0.224 | 0.175 |\n\n**16 tasks got worse by more than 25 points** (6 got better). Some tasks move this much by chance, and the verdict does not use this list. New behaviour in their failures: `loop` in 15, `step_budget` in 11, `max_steps` in 5, `flag:transfer_to_human_agents` in 4.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| telecom/(mms_issue)airplane_mode_on/bad_network_preference/break_apn_mms_setting/data_usage_exceeded(PERSONA:Hard) | 75% | 0% | loop, step_budget |\n| telecom/(mms_issue)break_app_storage_permission/unseat_sim_card/user_abroad_roaming_disabled_on(PERSONA:Easy) | 75% | 0% | loop |\n| telecom/(mobile_data_issue)airplane_mode_on/bad_network_preference/data_mode_off/user_abroad_roaming_disabled_on(PERSONA... | 100% | 25% | flag:transfer_to_human_agents, loop, max_steps, step_budget |\n| telecom/(service_issue)airplane_mode_on/break_apn_settings/lock_sim_card_pin(PERSONA:None) | 100% | 25% | loop |\n| telecom/(mms_issue)airplane_mode_on/bad_network_preference/bad_wifi_calling/break_apn_mms_setting/break_app_storage_perm... | 50% | 0% | loop, step_budget |\n| telecom/(mobile_data_issue)airplane_mode_on/bad_network_preference(PERSONA:Hard) | 100% | 50% | loop, max_steps, step_budget |\n| telecom/(mobile_data_issue)airplane_mode_on/bad_network_preference/data_saver_mode_on/data_usage_exceeded/user_abroad_ro... | 50% | 0% | loop, step_budget |\n| telecom/(mobile_data_issue)bad_network_preference/bad_vpn/data_usage_exceeded/user_abroad_roaming_disabled_off(PERSONA:E... | 100% | 50% | flag:transfer_to_human_agents, loop, max_steps, step_budget, write_without_confirmation |\n| telecom/(mobile_data_issue)bad_network_preference/bad_vpn/user_abroad_roaming_disabled_on(PERSONA:None) | 75% | 25% | loop, step_budget |\n| telecom/(mobile_data_issue)bad_network_preference/bad_vpn/user_abroad_roaming_enabled_off(PERSONA:Easy) | 100% | 50% | flag:transfer_to_human_agents, loop, step_budget |\n| ... 6 more | | | |\n\nAgent cost: $265.23 -\u003e $20.99.\n"
     },
     {
       "pair": "o4-mini-2025-04-16/telecom -\u003e gpt-4.1-mini-2025-04-14/telecom",
@@ -1074,19 +1168,19 @@
       "rate_a": 0.42105263157894735,
       "rate_b": 0.43859649122807015,
       "verdict_full_data": "PASS",
-      "ci_low": -0.028582324864620194,
-      "ci_high": 0.06367004416286581,
+      "ci_low": -0.03932125909748952,
+      "ci_high": 0.07395167434762615,
       "fail_rate_by_trials": {
-        "1": 0.0525,
-        "2": 0.085,
-        "4": 0.005
+        "1": 0.0375,
+        "2": 0.0425,
+        "4": 0.0025
       },
       "naive_fail_rate_by_trials": {
         "1": 0.01,
         "2": 0.0275,
         "4": 0.0025
       },
-      "markdown": "### AgentGate: PASS\n\n`o4-mini-2025-04-16/telecom` vs `gpt-4.1-mini-2025-04-14/telecom` on 114 tasks. Pass rate 42.1% -\u003e 43.9% (+1.8 points, 90% CI -2.9 to +6.4, one-sided p = 0.735).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 6.9 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| telecom | 114 | 42.1% | 43.9% | +1.8 | -2.9 to +6.4 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.421 | 0.329 | 0.287 | 0.263 |\n| B | 0.439 | 0.298 | 0.224 | 0.175 |\n\n**8 tasks got worse by more than 25 points** (14 got better). New behaviour in their failures: `flag:transfer_to_human_agents` in 2, `step_budget` in 2, `loop` in 1, `max_steps` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| telecom/[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy] | 100% | 25% | flag:transfer_to_human_agents |\n| telecom/[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard] | 100% | 25% | flag:transfer_to_human_agents, max_steps, step_budget |\n| telecom/[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None] | 100% | 25% |  |\n| telecom/[mms_issue]break_apn_mms_setting|data_mode_off|user_abroad_roaming_disabled_on[PERSONA:Hard] | 50% | 0% | step_budget |\n| telecom/[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin|overdue_bill_suspension|unseat_sim_card[PERSONA:None] | 100% | 50% |  |\n| telecom/[service_issue]break_apn_settings|contract_end_suspension|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard] | 100% | 50% | loop |\n| telecom/[service_issue]break_apn_settings|lock_sim_card_pin[PERSONA:None] | 100% | 50% |  |\n| telecom/[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy] | 100% | 50% |  |\n\nAgent cost: $42.06 -\u003e $20.99.\n"
+      "markdown": "### AgentGate: PASS\n\n`o4-mini-2025-04-16/telecom` vs `gpt-4.1-mini-2025-04-14/telecom` on 114 tasks. Pass rate 42.1% -\u003e 43.9% (+1.8 points, 90% CI -3.9 to +7.4, one-sided p = 0.816).\n\nRule: FAIL if the whole interval is below 0.0 points; PASS if it is entirely above -5.0 points; otherwise INCONCLUSIVE. With these tasks the smallest drop detectable at 80% power is 8.1 points.\n\n| suite | tasks | A | B | diff | CI |\n|---|---|---|---|---|---|\n| telecom | 114 | 42.1% | 43.9% | +1.8 | -3.9 to +7.4 |\n\n|  | pass^1 | pass^2 | pass^3 | pass^4 |\n| --- | --- | --- | --- | --- |\n| A | 0.421 | 0.329 | 0.287 | 0.263 |\n| B | 0.439 | 0.298 | 0.224 | 0.175 |\n\n**8 tasks got worse by more than 25 points** (14 got better). Some tasks move this much by chance, and the verdict does not use this list. New behaviour in their failures: `flag:transfer_to_human_agents` in 2, `step_budget` in 2, `loop` in 1, `max_steps` in 1.\n\n| task | A | B | new in B's failures |\n|---|---|---|---|\n| telecom/(mobile_data_issue)bad_network_preference/data_mode_off/data_saver_mode_on/data_usage_exceeded/user_abroad_roami... | 100% | 25% | flag:transfer_to_human_agents |\n| telecom/(mobile_data_issue)bad_network_preference/data_saver_mode_on/data_usage_exceeded(PERSONA:Hard) | 100% | 25% | flag:transfer_to_human_agents, max_steps, step_budget |\n| telecom/(service_issue)airplane_mode_on/break_apn_settings/lock_sim_card_pin(PERSONA:None) | 100% | 25% |  |\n| telecom/(mms_issue)break_apn_mms_setting/data_mode_off/user_abroad_roaming_disabled_on(PERSONA:Hard) | 50% | 0% | step_budget |\n| telecom/(service_issue)airplane_mode_on/break_apn_settings/lock_sim_card_pin/overdue_bill_suspension/unseat_sim_card(PER... | 100% | 50% |  |\n| telecom/(service_issue)break_apn_settings/contract_end_suspension/lock_sim_card_pin/unseat_sim_card(PERSONA:Hard) | 100% | 50% | loop |\n| telecom/(service_issue)break_apn_settings/lock_sim_card_pin(PERSONA:None) | 100% | 50% |  |\n| telecom/(service_issue)break_apn_settings/lock_sim_card_pin/overdue_bill_suspension(PERSONA:Easy) | 100% | 50% |  |\n\nAgent cost: $42.06 -\u003e $20.99.\n"
     }
   ]
 }

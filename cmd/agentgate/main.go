@@ -2,8 +2,11 @@
 //
 //	agentgate compare   -base A.json -cand B.json [-format tau2|run] [-md report.md] [-json report.json]
 //	                    exit 0 PASS/INCONCLUSIVE, 1 FAIL, 2 usage or input error
+//	agentgate next      -base A.json -cand partial.json   stop, or which tasks to run next
+//	                    exit 0 PASS/CONTINUE/INCONCLUSIVE, 1 FAIL, 2 usage or input error
 //	agentgate calibrate -data <tau2-bench results dir> -out results/
-//	agentgate serve     -addr :8080 [-dsn postgres://...]
+//	agentgate simulate  -out results/   false alarms when looking often, and with one reused baseline
+//	agentgate serve     -addr 127.0.0.1:8080 [-dsn postgres://...]
 //	agentgate replay    record|replay a tool cassette through an HTTP proxy
 package main
 
@@ -42,7 +45,7 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) < 1 {
-		fmt.Fprintln(stderr, "usage: agentgate {compare|calibrate|serve|replay} [flags]")
+		fmt.Fprintln(stderr, "usage: agentgate {compare|next|calibrate|simulate|serve|replay} [flags]")
 		return exitError
 	}
 	var err error
@@ -53,8 +56,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 		if err == nil && v == gate.Fail {
 			return exitFail // a CI step fails on a regression
 		}
+	case "next":
+		var v gate.Verdict
+		v, err = cmdNext(args[1:], stdout, stderr)
+		if err == nil && v == gate.Fail {
+			return exitFail
+		}
 	case "calibrate":
 		err = cmdCalibrate(args[1:])
+	case "simulate":
+		err = cmdSimulate(args[1:])
 	case "serve":
 		err = server.Main(args[1:])
 	case "replay":
@@ -81,7 +92,7 @@ func load(path, format string) (trajectory.Run, error) {
 	case "run":
 		var b []byte
 		if b, err = os.ReadFile(path); err == nil {
-			if err = json.Unmarshal(b, &r); err != nil {
+			if r, err = trajectory.ParseRun(b); err != nil {
 				err = fmt.Errorf("%s: %w", path, err)
 			}
 		}
@@ -106,6 +117,7 @@ func cmdCompare(args []string, stdout, stderr io.Writer) (gate.Verdict, error) {
 	alpha := fs.Float64("alpha", 0.05, "one-sided level, 0 < alpha < 0.5")
 	failM := fs.Float64("fail-margin", 0, "FAIL if confident the drop exceeds this (fraction)")
 	passM := fs.Float64("pass-margin", 0.05, "PASS if confident the drop is less than this (fraction)")
+	missing := fs.Float64("max-missing", 0.05, "no PASS if more than this share of tasks gave no result, or of trials crashed or are absent for some tasks")
 	md := fs.String("md", "", "write the PR comment here")
 	js := fs.String("json", "", "write the full report here")
 	if err := fs.Parse(args); err != nil {
@@ -114,8 +126,10 @@ func cmdCompare(args []string, stdout, stderr io.Writer) (gate.Verdict, error) {
 	if *base == "" || *cand == "" {
 		return "", errors.New("compare: -base and -cand are required")
 	}
-	if *alpha <= 0 || *alpha >= 0.5 || *passM < *failM {
-		return "", errors.New("compare: need 0 < -alpha < 0.5 and -pass-margin >= -fail-margin")
+	cfg := gate.DefaultConfig()
+	cfg.Alpha, cfg.FailMargin, cfg.PassMargin, cfg.MaxMissing = *alpha, *failM, *passM, *missing
+	if err := cfg.Validate(); err != nil {
+		return "", fmt.Errorf("compare: %w", err)
 	}
 	a, err := load(*base, *format)
 	if err != nil {
@@ -125,8 +139,6 @@ func cmdCompare(args []string, stdout, stderr io.Writer) (gate.Verdict, error) {
 	if err != nil {
 		return "", err
 	}
-	cfg := gate.DefaultConfig()
-	cfg.Alpha, cfg.FailMargin, cfg.PassMargin = *alpha, *failM, *passM
 	rep := gate.Compare(a, b, cfg)
 	text := rep.Markdown(cfg)
 	if *md != "" {
@@ -147,6 +159,83 @@ func cmdCompare(args []string, stdout, stderr io.Writer) (gate.Verdict, error) {
 		return "", err
 	}
 	return rep.Verdict, nil
+}
+
+// cmdNext gates a candidate while its eval is still running.
+func cmdNext(args []string, stdout, stderr io.Writer) (gate.Verdict, error) {
+	fs := flag.NewFlagSet("next", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	base := fs.String("base", "", "baseline results, all tasks (required)")
+	cand := fs.String("cand", "", "candidate results so far; leave out before the first task")
+	format := fs.String("format", "tau2", "tau2 | run (agentgate JSON)")
+	alpha := fs.Float64("alpha", 0.05, "chance of a wrong FAIL, and of a wrong PASS, over all looks")
+	failM := fs.Float64("fail-margin", 0, "FAIL if confident the drop exceeds this (fraction)")
+	passM := fs.Float64("pass-margin", 0.05, "PASS if confident the drop is less than this (fraction)")
+	trials := fs.Int("trials", 0, "trials a task needs before it counts (0: as many as the baseline has); keep it and the trial numbers fixed for the whole eval")
+	batch := fs.Int("batch", 8, "how many tasks to suggest")
+	seed := fs.Uint64("seed", 1, "order of the tasks; choose it once and keep it for the whole eval")
+	missing := fs.Float64("max-missing", 0.05, "no PASS if more than this share of the candidate's trials crashed")
+	js := fs.Bool("json", false, "print JSON")
+	if err := fs.Parse(args); err != nil {
+		return "", err
+	}
+	if *base == "" {
+		return "", errors.New("next: -base is required")
+	}
+	cfg := gate.DefaultConfig()
+	cfg.Alpha, cfg.FailMargin, cfg.PassMargin, cfg.MaxMissing = *alpha, *failM, *passM, *missing
+	if err := cfg.Validate(); err != nil {
+		return "", fmt.Errorf("next: %w", err)
+	}
+	if *batch < 1 || *trials < 0 {
+		return "", errors.New("next: need -batch >= 1 and -trials >= 0")
+	}
+	a, err := load(*base, *format)
+	if err != nil {
+		return "", err
+	}
+	var b trajectory.Run
+	if *cand != "" {
+		if b, err = load(*cand, *format); err != nil {
+			return "", err
+		}
+	}
+	r := gate.Next(a, b, cfg, *seed, *trials, *batch)
+	text := r.Text(cfg)
+	if *js {
+		bb, err := json.MarshalIndent(r, "", "  ")
+		if err != nil {
+			return "", fmt.Errorf("encode result: %w", err)
+		}
+		text = string(bb) + "\n"
+	}
+	if _, err := io.WriteString(stdout, text); err != nil {
+		return "", err
+	}
+	return r.Verdict, nil
+}
+
+// cmdSimulate needs no data: both experiments draw their own trials.
+func cmdSimulate(args []string) error {
+	fs := flag.NewFlagSet("simulate", flag.ContinueOnError)
+	out := fs.String("out", "results", "output directory")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	cfg := gate.DefaultConfig()
+	for name, res := range map[string]any{
+		"peeking.json":       calibrate.Peeking(2000, cfg, 1),
+		"baseline_luck.json": calibrate.BaselineLuck(400, 200, cfg, 2),
+	} {
+		b, err := json.MarshalIndent(res, "", "  ")
+		if err != nil {
+			return fmt.Errorf("encode %s: %w", name, err)
+		}
+		if err := os.WriteFile(filepath.Join(*out, name), append(b, '\n'), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func cmdCalibrate(args []string) error {

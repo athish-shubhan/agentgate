@@ -20,8 +20,11 @@ inputs:
     default: "0"
   pass-margin:
     default: "0.05"
+  max-missing:
+    description: no PASS when more than this share of tasks gave no result, or of trials crashed or are absent for some tasks
+    default: "0.05"
   comment:
-    description: post the report on the pull request
+    description: post the report on the pull request (needs pull-requests: write; skipped with a warning without it)
     default: "true"
 outputs:
   verdict:
@@ -30,9 +33,10 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-go@v5
+    - uses: actions/setup-go@v7
       with:
-        go-version: "1.24"
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache: false
     - name: build
       shell: bash
       working-directory: ${{ github.action_path }}
@@ -49,10 +53,12 @@ runs:
         AG_ALPHA: ${{ inputs.alpha }}
         AG_FAIL_MARGIN: ${{ inputs.fail-margin }}
         AG_PASS_MARGIN: ${{ inputs.pass-margin }}
+        AG_MAX_MISSING: ${{ inputs.max-missing }}
       run: |
         set +e
         "$RUNNER_TEMP/agentgate" compare -format "$AG_FORMAT" -base "$AG_BASE" -cand "$AG_CAND" \
           -alpha "$AG_ALPHA" -fail-margin "$AG_FAIL_MARGIN" -pass-margin "$AG_PASS_MARGIN" \
+          -max-missing "$AG_MAX_MISSING" \
           -md "$RUNNER_TEMP/agentgate.md" -json "$RUNNER_TEMP/agentgate.json" > /dev/null
         code=$?
         echo "exit=$code" >> "$GITHUB_OUTPUT"
@@ -69,10 +75,21 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
         PR: ${{ github.event.pull_request.number }}
+      # The marker finds our own earlier comment, so another tool's comment is
+      # never overwritten. Pull requests from forks have a read-only token: the
+      # report is in the job summary then, and the verdict still counts.
       run: |
-        gh pr comment "$PR" --edit-last --body-file "$RUNNER_TEMP/agentgate.md" \
-          || gh pr comment "$PR" --body-file "$RUNNER_TEMP/agentgate.md"
+        marker='<!-- agentgate -->'
+        { echo "$marker"; cat "$RUNNER_TEMP/agentgate.md"; } > "$RUNNER_TEMP/comment.md"
+        id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+          --jq ".[] | select(.user.type == \"Bot\" and (.body | startswith(\"$marker\"))) | .id" | sed -n 1p) || id=""
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md" > /dev/null
+        else
+          gh pr comment "$PR" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md" > /dev/null
+        fi || echo "::warning::AgentGate could not comment on the pull request; the report is in the job summary."
     - name: verdict
       shell: bash
       env:

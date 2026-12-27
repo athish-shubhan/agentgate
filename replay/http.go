@@ -12,13 +12,13 @@ import (
 	"time"
 )
 
+// maxBody caps request and upstream response sizes.
+const maxBody = 16 << 20
+
 // Proxy exposes a cassette as an HTTP tool server: POST /tools/{name} with
 // the arguments as the JSON body. In record modes it forwards misses to
 // Upstream + /tools/{name}. An agent harness pointed at the proxy instead of
 // its real tool server becomes replayable without code changes.
-// maxBody caps request and upstream response sizes.
-const maxBody = 16 << 20
-
 type Proxy struct {
 	C        *Cassette
 	Upstream string

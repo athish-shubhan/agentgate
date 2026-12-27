@@ -1,12 +1,15 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
+	"syscall"
 	"time"
 
 	"agentgate/replay"
@@ -31,29 +34,37 @@ func cmdReplay(args []string) error {
 		return fmt.Errorf("replay: -mode %s needs -upstream", *mode)
 	}
 	c := replay.New(m)
-	if m != replay.Record {
-		if l, err := replay.Load(*cassette, m); err == nil {
-			c = l
-		} else if m == replay.Replay {
-			return err
-		}
+	// A cassette that cannot be read is an error in every mode: going on without
+	// it would overwrite it on exit.
+	switch l, err := replay.Load(*cassette, m); {
+	case err == nil && m == replay.Record:
+		// replay serves the oldest answer first, so new ones would never be seen
+		return fmt.Errorf("replay: %s exists; record to a new file", *cassette)
+	case err == nil:
+		c = l
+	case m == replay.Replay || !errors.Is(err, os.ErrNotExist):
+		return err
 	}
 	srv := &http.Server{Addr: *addr, Handler: &replay.Proxy{C: c, Upstream: *upstream}, ReadHeaderTimeout: 10 * time.Second}
+	saved := make(chan error, 1)
 	go func() {
 		ch := make(chan os.Signal, 1)
-		signal.Notify(ch, os.Interrupt)
+		signal.Notify(ch, os.Interrupt, syscall.SIGTERM)
 		<-ch
+		// finish the calls in progress first, so that they are in the cassette
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+		var err error
 		if m != replay.Replay {
-			if err := c.Save(*cassette); err != nil {
-				log.Print(err)
-			}
+			err = c.Save(*cassette)
 		}
 		log.Printf("hits=%d misses=%d", c.Hits, c.Misses)
-		_ = srv.Close()
+		saved <- err
 	}()
 	log.Printf("tool %s proxy on %s", *mode, *addr)
 	if err := srv.ListenAndServe(); err != http.ErrServerClosed {
 		return err
 	}
-	return nil
+	return <-saved
 }

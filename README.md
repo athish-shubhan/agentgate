@@ -1,99 +1,50 @@
 # AgentGate
 
-A regression gate for LLM agents. Given results for agent version A (main) and B (a pull request) on the same task suite, AgentGate decides **PASS / FAIL / INCONCLUSIVE** with a controlled false-alarm rate, says how big a drop the data could have detected, and writes a PR comment that points at the tasks and behaviours that got worse.
+You changed a prompt, a tool or a model. Is the agent worse, or was the run unlucky? AgentGate compares two versions on the same tasks and answers **PASS**, **FAIL** or **INCONCLUSIVE**. Go, no model calls; a command line, a GitHub action and a small HTTP service.
 
-Go; third-party dependencies are `lib/pq` (Postgres) and CloudWeGo Hertz (optional second HTTP front end). CLI, HTTP service (Postgres or in-memory), GitHub composite action, and a calibration harness that measures the gate on 10,832 published tau2-bench trials.
+- **`compare`** looks once, when every task is done. Its 5% error rate is approximate: at worst about 7% found, and at `-alpha 0.01` about 3%. That is for one look; asked after every task it gave 9.8% wrong FAILs in simulation, so use `next` for that.
+- **`next`** may be asked after every task; it says stop, or which tasks to run next. Its 5% holds however often you ask, if the tasks are a random sample and seed, alpha, margins and counted trials stay fixed.
 
-## Results (measured; no model calls, all from published tau2-bench trials)
+![false alarms when looking after every task](results/peeking.png)
 
-Full tables: [`results/SUMMARY.md`](results/SUMMARY.md). Method: [`docs/METHOD.md`](docs/METHOD.md). Package layout: [`docs/architecture.md`](docs/architecture.md).
+## Run it
 
-| what | result |
-|---|---|
-| A/A false-FAIL rate, paired test, 26 files x 400 splits | **4.7%** mean (target 5%; range 2.8 to 7.8%) |
-| Injected tool-schema break (exchange_*, 18.8-point drop), 2 trials/task | **100%** caught, sequential gate stopped after 1.04 trials/task |
-| Injected dropped policy line (return_*, 11.2 points) | **96%** caught (naive unpaired test: 90%) |
-| Injected "weaker model" (random 20% of tasks, 7.3 points) | **69%** caught (naive: 52%) |
-| Real swap gpt-4.1 -> gpt-4.1-mini, retail | FAIL, -8.1 points (90% CI -12.5 to -3.8) |
-| Real swap gpt-4.1 -> gpt-4.1-mini, telecom | PASS: mini is *better* (+9.7 points) |
-| Trials for 98% power on a 10-point drop (retail, 114 tasks) | 4 per task; sequential gate: **2.44** on average (39% fewer) |
-| Gate cost estimate, retail, 4 trials x 114 tasks, candidate side | $26.52 agent cost (from recorded per-trial costs), 8 trial-hours; sequential: $16.14 |
-
-![injection power](results/injection_power.png)
-![power curve](results/power_curve.png)
-
-Things the calibration showed that I did not expect:
-
-- **The naive test is not flaky here, it is blind.** Treating trials as independent and A, B as unpaired gave *fewer* false alarms (1.3%) than the paired test, because it overstates the variance of the difference. It paid for that with power: 52% vs 69% on the weaker-model injection, 6% vs 18% on airline.
-- **Clearing a PASS margin costs more than catching a FAIL.** With 4 trials a no-op change PASSes only 65% of the time (INCONCLUSIVE otherwise). That is why the gate has three outcomes.
-- **A third to a half of tasks are flaky.** 31 to 51% of tasks give mixed results over 4 identical trials. Removing the simulated user cut that from 33% to 11% for o4-mini on telecom but not for gpt-4.1.
-
-## What is here
+Needs Go 1.26.12 or newer.
 
 ```
-stats/       paired task-clustered t-test, naive baseline, pass^k, MDE, O'Brien-Fleming bounds, Cohen's kappa (tests against SciPy values)
-gate/        outcomes, decision rule, Compare -> Report, Markdown PR comment, sequential gate
-graders/     trajectory rules: loops, step budget, tool errors, write without confirmation, flagged tools
-trajectory/  data model + tau2-bench results loader (infra failures marked, expected tools from evaluation criteria)
-replay/      tool-call cassette (record / replay / replay-or-record) + HTTP tool proxy
-server/      HTTP API (one core, net/http and Hertz front ends), Postgres and in-memory stores
-calibrate/   A/A, real swaps, injections, power curves, reliability, rule validity
-cmd/agentgate  CLI: compare, calibrate, serve, replay
-action.yml   GitHub composite action (build, compare, comment, fail on FAIL)
-bench/plot.py  results/calibration.json -> figures + SUMMARY.md
+go test ./... && go build -o bin/agentgate ./cmd/agentgate
+bin/agentgate compare -format run -base examples/run.json -cand examples/run.json   # one task: INCONCLUSIVE
+bin/agentgate compare -base main.json -cand pr.json -md comment.md                  # your own tau2-bench result files
+bin/agentgate next -base main.json -cand so-far.json                                # leave out -cand to start
+bin/agentgate simulate                                                              # the chart's numbers; rewrites results/
 ```
 
-## Quick start
+In a workflow: `uses: athish-shubhan/agentgate@main` with `base`, `candidate` and `format` ([inputs](action.yml)). Exit codes: 0 PASS, INCONCLUSIVE or CONTINUE; 1 FAIL; 2 bad usage or input. Impossible settings, a missing result and a trial listed twice are refused. Your own harness can write [`examples/run.json`](examples/run.json).
 
-Needs Go 1.24+. From a clean clone, no data download:
+## Result
 
-```
-git clone https://github.com/athish-shubhan/agentgate && cd agentgate
-go test ./...
-go build -o bin/agentgate ./cmd/agentgate
-bin/agentgate compare -format run -base examples/run.json -cand examples/run.json -json report.json
-```
+Resampled from published [tau2-bench](https://github.com/sierra-research/tau2-bench) trials, 2 per task and side, with regressions simulated by turning recorded passes into failures ([tables](results/SUMMARY.md), [method](docs/METHOD.md)).
 
-`examples/run.json` has one task, so the gate prints INCONCLUSIVE (it never decides on fewer than 2 tasks). Exit codes of `compare`: **0** PASS or INCONCLUSIVE, **1** FAIL (regression), **2** usage or input error (missing file, wrong `-format`, no trials, unwritable output), so CI can tell a regression from a broken pipeline. Quantities that are undefined (pass^k with fewer than k trials per task, the SE with one shared task) are `null` in the JSON report and `n/a` in the comment.
+| | `compare` | `next` | z-test on all trials |
+|---|---|---|---|
+| Wrong FAIL, same agent (mean, worst of 26 files) | 1.8%, 3.2% | 0.5%, 1.8% | 1.3%, 7.0% |
+| Broken tool, 18.8 points worse: caught | 100% | 100%, after 47 of 114 tasks | 100% |
+| Dropped policy line, 11.2 points | 90% | 72%, 80 tasks | 90% |
+| Weaker model, 7.3 points | 55% | 30%, 102 tasks | 52% |
+| Slightly worse, 1.8 points | 5% | 2% | 3% |
 
-## Usage
+`next` pays off for big regressions; for small ones use `compare`. Proving "no change" is expensive: with 4 trials per task an unchanged agent gets PASS only 49% of the time.
 
-```
-go build -o bin/agentgate ./cmd/agentgate
+Recorded model swaps: **5 of 9 INCONCLUSIVE**, 2 FAIL, 2 PASS. `compare`, once, on 4 trials per task: gpt-4.1-mini against gpt-4.1, claude-3.7-sonnet or o4-mini on retail, airline and telecom, from tau2-bench's published result files, not run by me; the files may differ in more than the model ([table](results/SUMMARY.md#2-real-model-swaps-full-4-trial-data)).
 
-# gate two tau2-bench result files (exit code 1 on FAIL, 2 on bad input)
-bin/agentgate compare -base main.json -cand pr.json -md comment.md -json report.json
+The first version used a plain paired t-test and said PASS when a few tasks all agreed. `compare` now adds one worst-case task to each bound; `next` replaces the t-test with a bet.
 
-# any harness: write examples/run.json format and use -format run
-bin/agentgate compare -format run -base main.json -cand pr.json
+## Limits
 
-# reproduce results/ (about a minute on 2 vCPUs); calibration.json comes out byte-identical
-git clone https://github.com/sierra-research/tau2-bench ../tau2-bench
-bin/agentgate calibrate -data ../tau2-bench/data/tau2/results/final -out /tmp/recal
-cmp results/calibration.json /tmp/recal/calibration.json
-python3 bench/plot.py results/calibration.json results
+- **I ran no agent, live or otherwise.** The agent results above are tau2-bench's recorded trials, as published or with simulated failures, except the 49%, which is simulated from pass rates estimated from them. `results/calibration.json` comes from tau2-bench commit `989d328` (`agentgate calibrate -data <results dir>`), re-run on 25 Dec 2026 with the strict loader: identical.
+- **The 5% is an average over baselines.** A lucky baseline reused for every pull request can make wrong FAILs common. Simulated, with every task passing 74% of the time: one baseline in ten gives `compare` 6.5% or more wrong FAILs and `next` 3% or more; the worst of 400 gave 52% and 34% ([file](results/baseline_luck.json)). Refresh it, and give it more trials (`next` then needs `-trials`).
+- **One benchmark**: customer-service tasks with a simulated user, treated as a random sample of real work.
+- **Most small drops are missed**, and the trajectory rules in the comment are simple heuristics that explain a verdict without deciding it ([how well each one separates failures](results/SUMMARY.md#5-do-the-trajectory-rules-mean-anything)).
+- **Not deployed.** The action has run only on the small example. The service (`agentgate serve`) has no login and binds to 127.0.0.1.
 
-# service
-bin/agentgate serve -addr 127.0.0.1:8080 -dsn 'postgres://user:pass@host/agentgate?sslmode=disable'
-bin/agentgate serve -http hertz -addr 127.0.0.1:8080        # same API on CloudWeGo Hertz
-curl -X PUT --data-binary @main.json 'localhost:8080/v1/runs/main?format=tau2'
-curl -X PUT --data-binary @pr.json   'localhost:8080/v1/runs/pr-123?format=tau2'
-curl -d '{"base":"main","candidate":"pr-123"}' localhost:8080/v1/compare
-curl localhost:8080/v1/reports/1/comment
-
-# tool replay proxy in front of a real tool server
-bin/agentgate replay -mode replay-or-record -cassette tools.jsonl -upstream http://tools:9000 -addr 127.0.0.1:8181
-```
-
-Example PR comment (real data): [`results/example_pr_comment.md`](results/example_pr_comment.md).
-
-Tests: `go test -race ./...` (set `AGENTGATE_TEST_DSN` to also run the Postgres store test). CI (`.github/workflows/ci.yml`) runs gofmt, `go mod tidy -diff`, `go vet`, `go test -race` against a Postgres 16 service, and golangci-lint on every pull request.
-
-## Honest scope
-
-- **No new agent runs.** Every number is a reanalysis or resample of published tau2-bench trials (4 models, 4 trials per task, user simulator gpt-4.1). Injected regressions are simulated by flipping recorded passes to failures; the "tool schema change" and "dropped policy line" names describe what the injection models, not a real prompt edit that was run.
-- **Suites:** tau2-bench only. No other suites (e.g. Terminal-Bench) are built; any harness can feed the gate through the JSON format.
-- **Model-graded rubrics:** not implemented. Trajectory rules are deterministic and validated against reward (`SUMMARY.md` section 7).
-- **GitHub action:** exercised in this repo's CI (`action` job: a no-op comparison of `examples/run.json`, and a missing file reported as `ERROR`), not yet on a real agent eval; it runs the same `compare` command used here.
-- **Service:** no authentication; it binds to 127.0.0.1 by default, so put it behind your own auth proxy before exposing it. Run names are limited to 128 characters, and the in-memory store is unbounded. Two HTTP front ends over one transport-neutral core: `net/http` and CloudWeGo Hertz (`agentgate serve -http hertz`); the same test suite runs against both. No Kitex/Thrift API. Postgres store tested against Postgres 16 locally.
-- Cost per gate covers agent tokens only (user-simulator cost excluded). The "15 minutes with 32 sandboxes" figure is arithmetic on recorded trial durations, not a measured run.
+Related: Miller, "Adding Error Bars to Evals" (2024); the AgentAssay project (sequential testing of agents).

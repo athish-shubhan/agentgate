@@ -62,16 +62,6 @@ func TestCompareCatchesLargeDropAndExcludesInfra(t *testing.T) {
 	}
 }
 
-func TestSequentialStopsEarlyOnLargeDrop(t *testing.T) {
-	p := probs(200, 4)
-	a := run("a", p, 0, 4, 5)
-	b := run("b", p, 0.4, 4, 6)
-	s := Sequential(a, b, 4, stats.SequentialBounds(4, 0.05), DefaultConfig())
-	if s.Verdict != Fail || s.TrialsUsed > 2 {
-		t.Fatalf("%+v", s)
-	}
-}
-
 // The full gate's false-FAIL rate on identical agents stays near alpha.
 func TestAAFalseAlarmNearAlpha(t *testing.T) {
 	p := probs(100, 7)

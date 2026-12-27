@@ -1,6 +1,6 @@
 // Package stats holds the statistics behind the gate: a paired, task-
-// clustered comparison of two agent versions, pass^k, group-sequential
-// boundaries, power analysis, and inter-rater agreement.
+// clustered comparison of two agent versions, a stopping rule that can be
+// checked after every task (bet.go), pass^k, power analysis, and inter-rater agreement.
 //
 // Why paired and clustered (Miller, "Adding Error Bars to Evals", 2024):
 // trials of the same task are correlated (a hard task is hard for every
@@ -13,7 +13,6 @@ package stats
 
 import (
 	"math"
-	"math/rand/v2"
 	"sort"
 )
 
@@ -37,7 +36,7 @@ type Comparison struct {
 	RateB    float64 `json:"pass1_b"`
 	Diff     float64 `json:"diff"` // mean over tasks of rate_B - rate_A
 	SE       float64 `json:"se"`
-	T        float64 `json:"t"`
+	T        float64 `json:"t"` // of the upper bound, which decides FAIL
 	DF       int     `json:"df"`
 	PRegress float64 `json:"p_regression"` // one-sided P(diff this low | no regression)
 	CILow    float64 `json:"ci_low"`       // two-sided (1 - 2 alpha) interval
@@ -45,6 +44,18 @@ type Comparison struct {
 }
 
 // Paired compares B to A over the tasks both ran. alpha is one-sided.
+//
+// Each confidence bound is a t bound on the differences plus one imaginary
+// task, the worst possible one for that bound: -1 for the lower bound, +1 for
+// the upper. Without it, tasks that all agree have zero variance, and two
+// identical results would prove that nothing changed. The extra task costs
+// about 1/n and repairs small and nearly always passing suites.
+//
+// It is still a t interval, so alpha is a target and not a guarantee. The worst
+// case known: an agent without randomness and a change that breaks a few tasks
+// completely. A sample of 53 tasks misses all of them with probability
+// 0.95^53 = 6.6% when 5% are broken. At alpha 0.01 the same case reaches about
+// 3% (gate/error_test.go). Bet has a guarantee.
 func Paired(a, b map[string]TaskOutcome, alpha float64) Comparison {
 	var ds, ra, rb []float64
 	for _, k := range SortedKeys(a) { // fixed order: float sums are reproducible bit for bit
@@ -61,18 +72,28 @@ func Paired(a, b map[string]TaskOutcome, alpha float64) Comparison {
 	if len(ds) < 2 {
 		c.SE = math.Inf(1)
 		c.PRegress = 0.5
+		c.CILow, c.CIHigh = -1, 1 // one task says nothing about the others
 		return c
 	}
 	c.SE = StdDev(ds) / math.Sqrt(float64(len(ds)))
-	if c.SE == 0 {
-		// identical per-task differences: no variance to speak of
-		c.SE = 1e-12
+	loMean, loSE := withExtraTask(ds, -1)
+	hiMean, hiSE := withExtraTask(ds, 1)
+	df := float64(len(ds)) // one more task than DF counts
+	q := StudentTQuantile(1-alpha, df)
+	c.CILow, c.CIHigh = max(-1, loMean-q*loSE), min(1, hiMean+q*hiSE)
+	if hiSE == 0 { // every task went from always failing to always passing
+		c.T, c.PRegress = math.Inf(1), 1
+		return c
 	}
-	c.T = c.Diff / c.SE
-	c.PRegress = StudentTCDF(c.T, float64(c.DF))
-	q := StudentTQuantile(1-alpha, float64(c.DF))
-	c.CILow, c.CIHigh = c.Diff-q*c.SE, c.Diff+q*c.SE
+	c.T = hiMean / hiSE
+	c.PRegress = StudentTCDF(c.T, df)
 	return c
+}
+
+// withExtraTask is the mean and standard error of ds with one more value.
+func withExtraTask(ds []float64, extra float64) (mean, se float64) {
+	x := append(append(make([]float64, 0, len(ds)+1), ds...), extra)
+	return Mean(x), StdDev(x) / math.Sqrt(float64(len(x)))
 }
 
 // NaiveUnpaired treats every trial as an independent Bernoulli draw and the
@@ -136,47 +157,12 @@ func binom(n, k int) float64 {
 	return r
 }
 
-// MDE is the smallest drop in pass rate the paired test detects with the
-// given power at one-sided level alpha, for a per-task difference standard
-// deviation sdDiff over n tasks.
-func MDE(sdDiff float64, n int, alpha, power float64) float64 {
-	return (NormalQuantile(1-alpha) + NormalQuantile(power)) * sdDiff / math.Sqrt(float64(n))
-}
-
-// SequentialBounds returns one-sided critical values c_1..c_K for K equally
-// spaced looks such that P(any Z_k < -c_k | no difference) = alpha, with
-// O'Brien-Fleming shape c_k = c * sqrt(K/k) (strict early, close to the
-// fixed-sample value at the end). Found by Monte Carlo on the canonical
-// joint distribution of the look statistics (independent increments), with
-// a fixed seed so the boundaries are reproducible.
-func SequentialBounds(K int, alpha float64) []float64 {
-	if K <= 1 {
-		return []float64{NormalQuantile(1 - alpha)}
-	}
-	const sims = 200000
-	r := rand.New(rand.NewPCG(7, 11))
-	// minimum over looks of Z_k * sqrt(k/K) for each simulated path; the
-	// boundary is crossed at some look iff that minimum is below -c.
-	mins := make([]float64, sims)
-	for i := range mins {
-		s := 0.0
-		m := math.Inf(1)
-		for k := 1; k <= K; k++ {
-			s += r.NormFloat64()
-			z := s / math.Sqrt(float64(k))
-			if v := z * math.Sqrt(float64(k)/float64(K)); v < m {
-				m = v
-			}
-		}
-		mins[i] = m
-	}
-	sort.Float64s(mins)
-	c := -mins[int(alpha*sims)]
-	out := make([]float64, K)
-	for k := 1; k <= K; k++ {
-		out[k-1] = c * math.Sqrt(float64(K)/float64(k))
-	}
-	return out
+// MDE is roughly the smallest drop in mean pass rate that Paired reports as a
+// regression with the given power, for tasks that vary as ds does.
+func MDE(ds []float64, alpha, power float64) float64 {
+	n := float64(len(ds))
+	_, se := withExtraTask(ds, 1)
+	return math.Min(1, (1+(n+1)*se*(NormalQuantile(1-alpha)+NormalQuantile(power)))/n)
 }
 
 // CohenKappa is agreement between two raters on binary labels beyond chance.

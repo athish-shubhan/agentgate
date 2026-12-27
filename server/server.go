@@ -33,7 +33,7 @@ import (
 	"agentgate/trajectory"
 )
 
-const maxUpload = 512 << 20
+const maxUpload = 64 << 20
 
 type Server struct {
 	Store Store
@@ -52,8 +52,7 @@ func (s *Server) Handler() http.Handler {
 	return mux
 }
 
-// ---- transport-neutral core: both the net/http and the Hertz front ends
-// call these, so the two servers cannot drift apart.
+// ---- core
 
 // Resp is a handler result: a status code and either a JSON value or text.
 type Resp struct {
@@ -68,18 +67,19 @@ func errResp(err error) Resp {
 	switch {
 	case errors.Is(err, ErrNotFound):
 		code = http.StatusNotFound
-	case errors.As(err, &mbe), errors.Is(err, errTooLarge):
+	case errors.As(err, &mbe):
 		code = http.StatusRequestEntityTooLarge
 	case errors.Is(err, errBadRequest):
 		code = http.StatusBadRequest
 	}
+	if code == http.StatusInternalServerError {
+		log.Printf("internal error: %v", err) // details may name hosts or SQL: not for the client
+		err = errors.New("internal error")
+	}
 	return Resp{Code: code, JSON: map[string]string{"error": err.Error()}}
 }
 
-var (
-	errBadRequest = errors.New("bad request")
-	errTooLarge   = errors.New("request body too large")
-)
+var errBadRequest = errors.New("bad request")
 
 func (s *Server) PutRun(ctx context.Context, name, format string, b []byte) Resp {
 	if name == "" || len(name) > 128 {
@@ -91,7 +91,7 @@ func (s *Server) PutRun(ctx context.Context, name, format string, b []byte) Resp
 	case "", "tau2":
 		run, err = trajectory.ParseTau2(b, true)
 	case "run":
-		err = json.Unmarshal(b, &run)
+		run, err = trajectory.ParseRun(b)
 	default:
 		err = fmt.Errorf("unknown format %q", format)
 	}
@@ -146,8 +146,8 @@ func (s *Server) Compare(ctx context.Context, body []byte) Resp {
 	if req.PassMargin != nil {
 		cfg.PassMargin = *req.PassMargin
 	}
-	if cfg.Alpha <= 0 || cfg.Alpha >= 0.5 || cfg.PassMargin < cfg.FailMargin {
-		return errResp(fmt.Errorf("%w: need 0 < alpha < 0.5 and pass_margin >= fail_margin", errBadRequest))
+	if err := cfg.Validate(); err != nil {
+		return errResp(fmt.Errorf("%w: %v", errBadRequest, err))
 	}
 	a, err := s.Store.GetRun(ctx, req.Base)
 	if err != nil {
@@ -192,7 +192,7 @@ func (s *Server) GetReport(ctx context.Context, idStr string, comment bool) Resp
 	return Resp{Code: 200, JSON: map[string]any{"info": i, "report": rep}}
 }
 
-// ---- net/http front end
+// ---- HTTP
 
 func write(w http.ResponseWriter, r Resp) {
 	if r.Text != "" {
@@ -259,7 +259,6 @@ func (s *Server) getComment(w http.ResponseWriter, r *http.Request) {
 func Main(args []string) error {
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	addr := fs.String("addr", "127.0.0.1:8080", "listen address")
-	front := fs.String("http", "std", "HTTP front end: std (net/http) | hertz (CloudWeGo Hertz)")
 	dsn := fs.String("dsn", os.Getenv("AGENTGATE_DSN"), "Postgres DSN; empty keeps everything in memory")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -285,11 +284,8 @@ func Main(args []string) error {
 	}
 	defer st.Close()
 	s := &Server{Store: st, Base: gate.DefaultConfig()}
-	if *front == "hertz" {
-		log.Printf("agentgate serving on %s (hertz)", *addr)
-		return s.ServeHertz(*addr)
-	}
-	srv := &http.Server{Addr: *addr, Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Addr: *addr, Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout: 2 * time.Minute, WriteTimeout: 2 * time.Minute, IdleTimeout: 2 * time.Minute}
 	go func() {
 		ch := make(chan os.Signal, 1)
 		signal.Notify(ch, os.Interrupt, syscall.SIGTERM)

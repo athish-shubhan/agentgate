@@ -1,6 +1,9 @@
 package trajectory
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 const tau2Snippet = `{
  "info": {"num_trials": 2, "agent_info": {"llm": "m"}, "environment_info": {"domain_name": "retail"}},
@@ -34,5 +37,52 @@ func TestParseTau2(t *testing.T) {
 	}
 	if _, err := ParseTau2([]byte(`{"x":1}`), false); err == nil {
 		t.Fatal("garbage should not parse as tau2")
+	}
+}
+
+func TestParseRunIsStrict(t *testing.T) {
+	trial := func(s string) string { return `{"name":"x","trials":[` + s + `]}` }
+	ok := `{"suite":"s","task":"1","trial":0,"pass":true}`
+	if r, err := ParseRun([]byte(trial(ok))); err != nil || !r.Trials[0].Pass {
+		t.Fatalf("valid run: %+v %v", r, err)
+	}
+	for in, want := range map[string]string{
+		`{"suite":"s","task":"1","trial":0,"passed":true}`: "unknown field",
+		`{"suite":"s","task":"1","trial":0,"reward":1}`:    "pass is required",
+		`{"task":"1","trial":0,"pass":true}`:               "suite and task",
+		ok + "," + ok:                                      "twice",
+		"":                                                 "no trials",
+	} {
+		if _, err := ParseRun([]byte(trial(in))); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: got %v, want %q", in, err, want)
+		}
+	}
+}
+
+func TestParseTau2RefusesGuesses(t *testing.T) {
+	sim := `{"task_id":"7","trial":0,"reward_info":{"reward":1}}`
+	file := func(domain string, sims ...string) []byte {
+		return []byte(`{"info":{"environment_info":{"domain_name":"` + domain + `"}},"simulations":[` + strings.Join(sims, ",") + `]}`)
+	}
+	for name, c := range map[string]struct {
+		file []byte
+		want string
+	}{
+		"no domain":      {file("", sim), "domain_name"},
+		"no simulations": {file("retail"), "simulations"},
+		"no task_id":     {file("retail", `{"trial":0,"reward_info":{"reward":1}}`), "task_id"},
+		"no trial":       {file("retail", `{"task_id":"7","reward_info":{"reward":1}}`), "trial"},
+		"no reward_info": {file("retail", `{"task_id":"7","trial":0}`), "reward"},
+		"null reward":    {file("retail", `{"task_id":"7","trial":0,"reward_info":{"reward":null}}`), "reward"},
+		"listed twice":   {file("retail", sim, sim), "twice"},
+	} {
+		if _, err := ParseTau2(c.file, false); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: got %v, want %q", name, err, c.want)
+		}
+	}
+	extra := `{"task_id":"7","trial":1,"seed":3,"reward_info":{"reward":1,"db_check":{}}}`
+	crashed := `{"task_id":"7","trial":2,"termination_reason":"infrastructure_error"}`
+	if r, err := ParseTau2(file("retail", sim, extra, crashed), false); err != nil || len(r.Trials) != 3 || !r.Trials[2].Infra {
+		t.Errorf("unknown fields and a crash without a reward must load: %+v %v", r, err)
 	}
 }

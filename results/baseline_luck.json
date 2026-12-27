@@ -1,0 +1,19 @@
+{
+  "tasks": 114,
+  "trials_per_side": 2,
+  "pass_rate": 0.74,
+  "alpha": 0.05,
+  "baselines": 400,
+  "candidates_per_baseline": 200,
+  "seed": 2,
+  "false_fail_compare": {
+    "mean": 0.024774999999999995,
+    "percentile_90": 0.065,
+    "worst": 0.525
+  },
+  "false_fail_next": {
+    "mean": 0.010775,
+    "percentile_90": 0.03,
+    "worst": 0.34
+  }
+}

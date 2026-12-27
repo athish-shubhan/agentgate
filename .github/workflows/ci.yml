@@ -22,8 +22,8 @@ jobs:
     env:
       AGENTGATE_TEST_DSN: postgres://postgres:postgres@127.0.0.1:5432/agentgate?sslmode=disable
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - name: gofmt
@@ -39,25 +39,26 @@ jobs:
           go build -o bin/agentgate ./cmd/agentgate
           bin/agentgate compare -format run -base examples/run.json -cand examples/run.json -json /tmp/report.json > /dev/null
           jq -e .verdict /tmp/report.json
+          bin/agentgate next -format run -base examples/run.json -json | jq -e '.verdict == "CONTINUE"'
 
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: golangci/golangci-lint-action@v8
+      - uses: golangci/golangci-lint-action@v10.0.0
         with:
-          version: v2.5.0
+          version: v2.16.0
 
   # Runs the composite action in action.yml the way a user's workflow would.
   action:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: ok
         uses: ./
         with:

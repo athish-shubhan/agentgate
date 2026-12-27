@@ -7,13 +7,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-	"time"
 
 	"agentgate/gate"
 	"agentgate/trajectory"
@@ -47,27 +45,6 @@ func exercise(t *testing.T, st Store) {
 	ts := httptest.NewServer((&Server{Store: st, Base: gate.DefaultConfig()}).Handler())
 	defer ts.Close()
 	exerciseURL(t, ts.URL)
-}
-
-// The Hertz front end must behave exactly like the net/http one.
-func TestHertzFrontEnd(t *testing.T) {
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	addr := ln.Addr().String()
-	ln.Close()
-	h := (&Server{Store: NewMemStore(), Base: gate.DefaultConfig()}).HertzEngine(addr)
-	go h.Run()
-	defer h.Shutdown(context.Background())
-	for i := 0; i < 100; i++ {
-		if r, err := http.Get("http://" + addr + "/healthz"); err == nil {
-			r.Body.Close()
-			break
-		}
-		time.Sleep(20 * time.Millisecond)
-	}
-	exerciseURL(t, "http://"+addr)
 }
 
 func exerciseURL(t *testing.T, base string) {
@@ -110,6 +87,9 @@ func exerciseURL(t *testing.T, base string) {
 	}
 	if _, code := cmp(`{"base":"base","candidate":"bad","alpha":0.9}`); code != 400 {
 		t.Fatalf("bad alpha: %d", code)
+	}
+	if _, code := cmp(`{"base":"base","candidate":"bad","pass_margin":5}`); code != 400 {
+		t.Fatalf("pass_margin 5: %d", code)
 	}
 	resp, _ := http.Get(fmt.Sprintf("%s/v1/reports/%d/comment", ts.URL, cr.ID))
 	md, _ := io.ReadAll(resp.Body)
@@ -182,8 +162,7 @@ func TestPGStore(t *testing.T) {
 	exercise(t, st)
 }
 
-// Error responses carry the right status and a JSON error body, on both
-// front ends' shared core.
+// Error responses carry the right status and a JSON error body.
 func TestErrorStatuses(t *testing.T) {
 	ts := httptest.NewServer((&Server{Store: NewMemStore(), Base: gate.DefaultConfig()}).Handler())
 	defer ts.Close()

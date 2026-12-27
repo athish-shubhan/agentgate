@@ -3,7 +3,9 @@
 package trajectory
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"sort"
@@ -60,6 +62,56 @@ func (r Run) ByTask() map[string][]Trial {
 	return m
 }
 
+// ParseRun reads the agentgate JSON format (examples/run.json). It is strict,
+// because a harness that writes "passed" instead of "pass" would otherwise look
+// like one where every trial failed, on both sides, and nothing changed.
+func ParseRun(b []byte) (Run, error) {
+	var r Run
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&r); err != nil {
+		return Run{}, err
+	}
+	var has struct {
+		Trials []struct {
+			Pass  *bool `json:"pass"`
+			Infra bool  `json:"infra_error"`
+		} `json:"trials"`
+	}
+	if err := json.Unmarshal(b, &has); err != nil {
+		return Run{}, err
+	}
+	if len(r.Trials) == 0 {
+		return Run{}, errors.New("no trials")
+	}
+	for i, t := range r.Trials {
+		switch {
+		case t.Suite == "" || t.Task == "":
+			return Run{}, fmt.Errorf("trial %d: suite and task are required", i)
+		case has.Trials[i].Pass == nil && !has.Trials[i].Infra:
+			return Run{}, fmt.Errorf("trial %d (%s/%s): pass is required", i, t.Suite, t.Task)
+		}
+	}
+	return r, noRepeats(r.Trials)
+}
+
+// noRepeats refuses a trial listed twice, which next would count as two.
+func noRepeats(trials []Trial) error {
+	type id struct {
+		suite, task string
+		trial       int
+	}
+	seen := map[id]bool{}
+	for i, t := range trials {
+		k := id{t.Suite, t.Task, t.Trial}
+		if seen[k] {
+			return fmt.Errorf("trial %d (%s/%s): trial number %d appears twice", i, t.Suite, t.Task, t.Trial)
+		}
+		seen[k] = true
+	}
+	return nil
+}
+
 // ---- tau2-bench
 
 type tauFile struct {
@@ -72,7 +124,6 @@ type tauFile struct {
 		} `json:"evaluation_criteria"`
 	} `json:"tasks"`
 	Info struct {
-		NumTrials int `json:"num_trials"`
 		AgentInfo struct {
 			LLM string `json:"llm"`
 		} `json:"agent_info"`
@@ -82,12 +133,12 @@ type tauFile struct {
 	} `json:"info"`
 	Simulations []struct {
 		TaskID      string  `json:"task_id"`
-		Trial       int     `json:"trial"`
+		Trial       *int    `json:"trial"`
 		Duration    float64 `json:"duration"`
 		Termination string  `json:"termination_reason"`
 		AgentCost   float64 `json:"agent_cost"`
 		RewardInfo  *struct {
-			Reward float64 `json:"reward"`
+			Reward *float64 `json:"reward"`
 		} `json:"reward_info"`
 		Messages []struct {
 			Role      string `json:"role"`
@@ -120,14 +171,16 @@ func LoadTau2(path string, keepMessages bool) (Run, error) {
 	return r, nil
 }
 
-// ParseTau2 is LoadTau2 on bytes already in memory.
+// ParseTau2 is LoadTau2 on bytes already in memory. Real files carry more
+// fields than are read here, so unknown ones pass; the ones the gate needs are
+// required, because a guessed failure in the baseline can hide a regression.
 func ParseTau2(b []byte, keepMessages bool) (Run, error) {
 	var f tauFile
 	if err := json.Unmarshal(b, &f); err != nil {
 		return Run{}, err
 	}
-	if f.Info.EnvironmentInfo.DomainName == "" && len(f.Simulations) == 0 {
-		return Run{}, fmt.Errorf("not a tau2-bench results file")
+	if f.Info.EnvironmentInfo.DomainName == "" || len(f.Simulations) == 0 {
+		return Run{}, fmt.Errorf("not a tau2-bench results file: need info.environment_info.domain_name and simulations")
 	}
 	suite := f.Info.EnvironmentInfo.DomainName
 	run := Run{Name: f.Info.AgentInfo.LLM + "/" + suite, ExpectedTools: map[string][]string{}}
@@ -139,11 +192,19 @@ func ParseTau2(b []byte, keepMessages bool) (Run, error) {
 			run.ExpectedTools[suite+"/"+t.ID] = append(run.ExpectedTools[suite+"/"+t.ID], a.Name)
 		}
 	}
-	for _, s := range f.Simulations {
-		t := Trial{Suite: suite, Task: s.TaskID, Trial: s.Trial, Termination: s.Termination,
-			CostUSD: s.AgentCost, DurationSec: s.Duration, Infra: infraTerminations[s.Termination]}
-		if s.RewardInfo != nil {
-			t.Reward = s.RewardInfo.Reward
+	for i, s := range f.Simulations {
+		infra := infraTerminations[s.Termination]
+		rewarded := s.RewardInfo != nil && s.RewardInfo.Reward != nil
+		switch {
+		case s.TaskID == "" || s.Trial == nil:
+			return Run{}, fmt.Errorf("simulation %d: task_id and trial are required", i)
+		case !rewarded && !infra:
+			return Run{}, fmt.Errorf("simulation %d (task %s): reward_info.reward is required", i, s.TaskID)
+		}
+		t := Trial{Suite: suite, Task: s.TaskID, Trial: *s.Trial, Termination: s.Termination,
+			CostUSD: s.AgentCost, DurationSec: s.Duration, Infra: infra}
+		if rewarded {
+			t.Reward = *s.RewardInfo.Reward
 		}
 		t.Pass = t.Reward >= 1-1e-9
 		if keepMessages {
@@ -168,5 +229,5 @@ func ParseTau2(b []byte, keepMessages bool) (Run, error) {
 		}
 		run.Trials = append(run.Trials, t)
 	}
-	return run, nil
+	return run, noRepeats(run.Trials)
 }

@@ -1,6 +1,6 @@
 // Package calibrate measures the gate on real agent runs: false alarms when
 // nothing changed (A/A), detection of real model swaps, detection of
-// injected regressions, and the trials a sequential gate saves.
+// injected regressions, and the tasks that stopping early (gate.Next) saves.
 //
 // Data: the published tau2-bench result files (4 agent models x airline,
 // retail, telecom variants, 4 trials per task, full trajectories).
@@ -11,6 +11,7 @@ import (
 	"math/rand/v2"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"agentgate/gate"
@@ -21,13 +22,12 @@ import (
 
 // split returns two runs built from disjoint trials of the same run: for
 // each task the 4 trials are shuffled and the first `per` go to A, the next
-// `per` to B, renumbered 0..per-1 so the sequential gate can look at them in
-// order.
+// `per` to B, renumbered 0..per-1.
 func split(r trajectory.Run, per int, rng *rand.Rand) (trajectory.Run, trajectory.Run) {
 	a := trajectory.Run{Name: r.Name + "#A", ExpectedTools: r.ExpectedTools}
 	b := trajectory.Run{Name: r.Name + "#B", ExpectedTools: r.ExpectedTools}
 	bt := r.ByTask()
-	for _, key := range sortedKeys(bt) { // fixed order so a seed reproduces the split
+	for _, key := range stats.SortedKeys(bt) { // fixed order so a seed reproduces the split
 		ts := bt[key]
 		idx := rng.Perm(len(ts))
 		for i := 0; i < per && i < len(idx); i++ {
@@ -44,15 +44,6 @@ func split(r trajectory.Run, per int, rng *rand.Rand) (trajectory.Run, trajector
 	return a, b
 }
 
-func sortedKeys[V any](m map[string]V) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
-}
-
 type AAResult struct {
 	File            string  `json:"file"`
 	Tasks           int     `json:"tasks"`
@@ -61,13 +52,15 @@ type AAResult struct {
 	FalseFailPaired float64 `json:"false_fail_paired"`
 	FalseFailNaive  float64 `json:"false_fail_naive"`
 	PassPaired      float64 `json:"pass_paired"` // share of A/A splits the gate PASSed
+	// the same splits through gate.Next, which looks after every task
+	FalseFailNext float64 `json:"false_fail_next"`
+	PassNext      float64 `json:"pass_next"`
+	TasksNext     float64 `json:"mean_tasks_next"`
 }
 
-// aaStream picks the random stream for one file's A/A splits. It used to be
-// len(path), so the A/A numbers changed with the directory the tau2-bench
-// data was cloned into. It now depends only on the file name: 54 + len(name)
-// equals the old value for the 53-character data directory that produced
-// results/, so the published numbers are unchanged.
+// aaStream picks the random stream for one file's A/A splits. It depends only
+// on the file name, not on where the data lives; 54 + len(name) is the stream
+// that produced results/.
 func aaStream(path string) uint64 { return uint64(54 + len(filepath.Base(path))) }
 
 // AA splits each file's trials 2+2 at random, many times, and counts how
@@ -81,7 +74,7 @@ func AA(files []string, reps int, cfg gate.Config, seed uint64) ([]AAResult, err
 		}
 		rng := rand.New(rand.NewPCG(seed, aaStream(f)))
 		res := AAResult{File: filepath.Base(f), Reps: reps}
-		var ff, fn, ps int
+		var ff, fn, ps, nf, np, used int
 		for i := 0; i < reps; i++ {
 			a, b := split(run, 2, rng)
 			oa, _ := gate.Outcomes(a, -1)
@@ -97,16 +90,26 @@ func AA(files []string, reps int, cfg gate.Config, seed uint64) ([]AAResult, err
 			if n := stats.NaiveUnpaired(oa, ob, cfg.Alpha); n.CIHigh < -cfg.FailMargin {
 				fn++
 			}
+			n := gate.Next(a, b, cfg, uint64(i), 0, 1)
+			used += n.TasksUsed
+			switch n.Verdict {
+			case gate.Fail:
+				nf++
+			case gate.Pass:
+				np++
+			}
 		}
 		o, _ := gate.Outcomes(run, -1)
 		var rates []float64
-		for _, k := range sortedKeys(o) {
+		for _, k := range stats.SortedKeys(o) {
 			rates = append(rates, o[k].Rate())
 		}
 		res.PassRate = stats.Mean(rates)
 		res.FalseFailPaired = float64(ff) / float64(reps)
 		res.FalseFailNaive = float64(fn) / float64(reps)
 		res.PassPaired = float64(ps) / float64(reps)
+		res.FalseFailNext, res.PassNext = float64(nf)/float64(reps), float64(np)/float64(reps)
+		res.TasksNext = float64(used) / float64(reps)
 		out = append(out, res)
 	}
 	return out, nil
@@ -131,21 +134,9 @@ func bootstrapTasks(o map[string]stats.TaskOutcome, keys []string, pick []int) m
 	m := make(map[string]stats.TaskOutcome, len(pick))
 	for i, p := range pick {
 		// distinct key per draw so resampled duplicates count separately
-		m[keys[p]+"#"+itoa(i)] = o[keys[p]]
+		m[keys[p]+"#"+strconv.Itoa(i)] = o[keys[p]]
 	}
 	return m
-}
-
-func itoa(i int) string {
-	if i == 0 {
-		return "0"
-	}
-	var b []byte
-	for i > 0 {
-		b = append([]byte{byte('0' + i%10)}, b...)
-		i /= 10
-	}
-	return string(b)
 }
 
 // Swap compares two real runs (e.g. a model and its smaller sibling) and
@@ -202,8 +193,9 @@ type InjectResult struct {
 	Reps          int     `json:"reps"`
 	PowerPaired   float64 `json:"power_paired"`
 	PowerNaive    float64 `json:"power_naive"`
-	SeqPower      float64 `json:"sequential_power"`
-	SeqMeanTrials float64 `json:"sequential_mean_trials_per_task"`
+	PowerNext     float64 `json:"power_next"`
+	TasksNext     float64 `json:"mean_tasks_next"`
+	Tasks         int     `json:"tasks"`
 	FixedTrials   int     `json:"fixed_trials_per_task"`
 }
 
@@ -249,19 +241,18 @@ func Inject(file string, inj Injection, reps int, cfg gate.Config, seed uint64) 
 	}
 	rng := rand.New(rand.NewPCG(seed, 9))
 	res := InjectResult{File: filepath.Base(file), Injection: inj.Name, Reps: reps, FixedTrials: 2}
-	bounds := stats.SequentialBounds(2, cfg.Alpha)
 	var pp, pn, sp int
-	var trials, drop, aff float64
+	var used, drop, aff float64
 	for i := 0; i < reps; i++ {
 		a, b := split(run, 2, rng)
 		affected := map[string]bool{}
-		for _, key := range sortedKeys(run.ExpectedTools) {
+		for _, key := range stats.SortedKeys(run.ExpectedTools) {
 			if inj.Affected(key, run.ExpectedTools[key], rng) {
 				affected[key] = true
 			}
 		}
 		if len(run.ExpectedTools) == 0 { // fall back to tasks seen in trials
-			for _, key := range sortedKeys(run.ByTask()) {
+			for _, key := range stats.SortedKeys(run.ByTask()) {
 				if inj.Affected(key, nil, rng) {
 					affected[key] = true
 				}
@@ -277,7 +268,7 @@ func Inject(file string, inj Injection, reps int, cfg gate.Config, seed uint64) 
 		}
 		ob, _ := gate.Outcomes(b, -1)
 		var d []float64
-		for _, k := range sortedKeys(oa0) {
+		for _, k := range stats.SortedKeys(oa0) {
 			d = append(d, ob[k].Rate()-oa0[k].Rate())
 		}
 		drop += -stats.Mean(d)
@@ -288,16 +279,17 @@ func Inject(file string, inj Injection, reps int, cfg gate.Config, seed uint64) 
 		if stats.NaiveUnpaired(oa, ob, cfg.Alpha).CIHigh < -cfg.FailMargin {
 			pn++
 		}
-		s := gate.Sequential(a, b, 2, bounds, cfg)
+		s := gate.Next(a, b, cfg, uint64(i), 0, 1)
 		if s.Verdict == gate.Fail {
 			sp++
 		}
-		trials += float64(s.TrialsUsed)
+		used += float64(s.TasksUsed)
+		res.Tasks = s.TasksTotal
 	}
 	res.PowerPaired = float64(pp) / float64(reps)
 	res.PowerNaive = float64(pn) / float64(reps)
-	res.SeqPower = float64(sp) / float64(reps)
-	res.SeqMeanTrials = trials / float64(reps)
+	res.PowerNext = float64(sp) / float64(reps)
+	res.TasksNext = used / float64(reps)
 	res.TrueDrop = 100 * drop / float64(reps)
 	res.AffectedTasks = aff / float64(reps)
 	return res, nil
@@ -305,21 +297,23 @@ func Inject(file string, inj Injection, reps int, cfg gate.Config, seed uint64) 
 
 // CurvePoint is the gate at one trial budget, from the parametric model.
 type CurvePoint struct {
-	K                 int     `json:"trials_per_task"`
-	PowerFixed        float64 `json:"power_fixed"`
-	FalseAlarmFixed   float64 `json:"false_alarm_fixed"`
-	PassUnderNull     float64 `json:"pass_rate_when_nothing_changed"`
-	PowerSeq          float64 `json:"power_sequential"`
-	FalseAlarmSeq     float64 `json:"false_alarm_sequential"`
-	MeanTrialsSeqDrop float64 `json:"mean_trials_sequential_with_drop"`
-	MeanTrialsSeqNull float64 `json:"mean_trials_sequential_no_change"`
+	K               int     `json:"trials_per_task"`
+	PowerFixed      float64 `json:"power_fixed"`
+	FalseAlarmFixed float64 `json:"false_alarm_fixed"`
+	PassUnderNull   float64 `json:"pass_rate_when_nothing_changed"`
+	// gate.Stop, looking after every task; every task runs all k trials
+	PowerNext         float64 `json:"power_next"`
+	FalseAlarmNext    float64 `json:"false_alarm_next"`
+	PassUnderNullNext float64 `json:"pass_rate_when_nothing_changed_next"`
+	TasksNextDrop     float64 `json:"mean_tasks_next_with_drop"`
+	TasksNextNull     float64 `json:"mean_tasks_next_no_change"`
 }
 
 // PowerCurve is a parametric check of trial budgets: per-task pass
 // probabilities are taken from a real run (posterior mean with a Jeffreys
 // prior), B loses `drop` of absolute pass rate on a random `frac` of tasks,
-// and the gate is run with k trials per side, both as a fixed-size test and
-// as a sequential test that looks after every trial (O'Brien-Fleming, K=k).
+// and the gate is run with k trials per side, both once at the end and with
+// the stopping rule that looks after every task.
 // A third arm with no change measures false alarms.
 func PowerCurve(file string, frac, drop float64, ks []int, reps int, cfg gate.Config, seed uint64) ([]CurvePoint, error) {
 	run, err := trajectory.LoadTau2(file, false)
@@ -340,9 +334,8 @@ func PowerCurve(file string, frac, drop float64, ks []int, reps int, cfg gate.Co
 	rng := rand.New(rand.NewPCG(seed, 5))
 	var out []CurvePoint
 	for _, k := range ks {
-		bounds := stats.SequentialBounds(k, cfg.Alpha)
 		cp := CurvePoint{K: k}
-		var hit, fa, pass0, shit, sfa int
+		var hit, fa, pass0, nHit, nFA, nPass0 int
 		var tDrop, tNull float64
 		for i := 0; i < reps; i++ {
 			// per task, per trial outcomes for A, B (with drop) and B0 (no change)
@@ -361,61 +354,61 @@ func PowerCurve(file string, frac, drop float64, ks []int, reps int, cfg gate.Co
 					B0[j][t] = rng.Float64() < p
 				}
 			}
-			upTo := func(x [][]bool, n int) map[string]stats.TaskOutcome {
+			outcomes := func(x [][]bool) map[string]stats.TaskOutcome {
 				m := make(map[string]stats.TaskOutcome, len(x))
 				for j := range x {
-					s := 0
-					for t := 0; t < n; t++ {
-						if x[j][t] {
-							s++
-						}
-					}
-					m[itoa(j)] = stats.TaskOutcome{Successes: s, Trials: n}
+					m[strconv.Itoa(j)] = stats.TaskOutcome{Successes: count(x[j]), Trials: k}
 				}
 				return m
 			}
-			if gate.Decide(stats.Paired(upTo(A, k), upTo(B, k), cfg.Alpha), cfg) == gate.Fail {
+			if gate.Decide(stats.Paired(outcomes(A), outcomes(B), cfg.Alpha), cfg) == gate.Fail {
 				hit++
 			}
-			switch gate.Decide(stats.Paired(upTo(A, k), upTo(B0, k), cfg.Alpha), cfg) {
+			switch gate.Decide(stats.Paired(outcomes(A), outcomes(B0), cfg.Alpha), cfg) {
 			case gate.Fail:
 				fa++
 			case gate.Pass:
 				pass0++
 			}
-			seq := func(b [][]bool) (gate.Verdict, int) {
-				for n := 1; n <= k; n++ {
-					c := stats.Paired(upTo(A, n), upTo(b, n), cfg.Alpha)
-					if c.Tasks < 2 {
-						continue
-					}
-					if (c.Diff+cfg.FailMargin)/c.SE < -bounds[n-1] {
-						return gate.Fail, n
-					}
-					if (c.Diff+cfg.PassMargin)/c.SE > bounds[n-1] {
-						return gate.Pass, n
-					}
+			order := rand.New(rand.NewPCG(uint64(i), 0)).Perm(len(ps)) // its own stream: the draws above stay the same
+			stop := func(b [][]bool) gate.Stopped {
+				ds := make([]float64, len(order))
+				for n, j := range order {
+					ds[n] = float64(count(b[j])-count(A[j])) / float64(k)
 				}
-				return gate.Inconclusive, k
+				return gate.Stop(ds, cfg)
 			}
-			v, n := seq(B)
-			if v == gate.Fail {
-				shit++
+			s := stop(B)
+			if s.Verdict == gate.Fail {
+				nHit++
 			}
-			tDrop += float64(n)
-			v, n = seq(B0)
-			if v == gate.Fail {
-				sfa++
+			tDrop += float64(s.Used)
+			s = stop(B0)
+			switch s.Verdict {
+			case gate.Fail:
+				nFA++
+			case gate.Pass:
+				nPass0++
 			}
-			tNull += float64(n)
+			tNull += float64(s.Used)
 		}
 		r := float64(reps)
 		cp.PowerFixed, cp.FalseAlarmFixed, cp.PassUnderNull = float64(hit)/r, float64(fa)/r, float64(pass0)/r
-		cp.PowerSeq, cp.FalseAlarmSeq = float64(shit)/r, float64(sfa)/r
-		cp.MeanTrialsSeqDrop, cp.MeanTrialsSeqNull = tDrop/r, tNull/r
+		cp.PowerNext, cp.FalseAlarmNext, cp.PassUnderNullNext = float64(nHit)/r, float64(nFA)/r, float64(nPass0)/r
+		cp.TasksNextDrop, cp.TasksNextNull = tDrop/r, tNull/r
 		out = append(out, cp)
 	}
 	return out, nil
+}
+
+func count(x []bool) int {
+	n := 0
+	for _, v := range x {
+		if v {
+			n++
+		}
+	}
+	return n
 }
 
 // Reliability describes how repeatable a run is: the share of tasks whose
@@ -446,7 +439,7 @@ func Reliable(file string) (Reliability, error) {
 	mixed := 0
 	var rates []float64
 	maxN := 0
-	for _, k := range sortedKeys(o) {
+	for _, k := range stats.SortedKeys(o) {
 		x := o[k]
 		rates = append(rates, x.Rate())
 		if x.Successes > 0 && x.Successes < x.Trials {

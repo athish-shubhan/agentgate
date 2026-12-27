@@ -4,10 +4,16 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"net"
+	"net/http"
+	"net/http/httptest"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 
 	"agentgate/gate"
 	"agentgate/trajectory"
@@ -100,8 +106,8 @@ func TestCompareInputErrorsExit2(t *testing.T) {
 	}
 }
 
-// With 1 trial per task pass^2..pass^4 are undefined (NaN). The JSON report
-// used to come out as an empty file because encoding/json rejects NaN.
+// With 1 trial per task pass^2..pass^4 are undefined (NaN), which
+// encoding/json rejects.
 func TestCompareJSONReportWithUndefinedPassK(t *testing.T) {
 	dir := t.TempDir()
 	base := writeRun(t, dir, "base", flat(1, 5), 1)
@@ -145,5 +151,161 @@ func TestReplayRejectsUnknownMode(t *testing.T) {
 	err = cmdReplay([]string{"-mode", "record"})
 	if err == nil || !strings.Contains(err.Error(), "needs -upstream") {
 		t.Fatalf("record without upstream: %v", err)
+	}
+}
+
+// A typical eval: run what next asks for, ask again, stop when it says so.
+func TestNextDrivesAnEval(t *testing.T) {
+	dir := t.TempDir()
+	base := writeRun(t, dir, "base", flat(1, 60), 1)
+	broken := writeRun(t, dir, "broken", append(flat(0, 30), flat(1, 30)...), 1)
+	all, err := load(broken, "run")
+	if err != nil {
+		t.Fatal(err)
+	}
+	partial := filepath.Join(dir, "partial.json")
+	var done trajectory.Run
+	args := []string{"next", "-format", "run", "-base", base, "-batch", "4", "-json"}
+	for calls := 1; ; calls++ {
+		code, out, stderr := runCLI(args...)
+		var res gate.NextResult
+		if err := json.Unmarshal([]byte(out), &res); err != nil {
+			t.Fatalf("exit %d, %v: %s", code, err, stderr)
+		}
+		if res.Verdict == gate.Fail {
+			if code != exitFail || res.TasksUsed > 40 || calls < 2 {
+				t.Fatalf("exit %d after %d calls: %+v", code, calls, res)
+			}
+			break
+		}
+		if res.Verdict != gate.Continue || code != exitOK || len(res.RunNext) == 0 {
+			t.Fatalf("exit %d: %+v", code, res)
+		}
+		for _, want := range res.RunNext {
+			for _, tr := range all.Trials {
+				if tr.Suite+"/"+tr.Task == want {
+					done.Trials = append(done.Trials, tr)
+				}
+			}
+		}
+		b, _ := json.Marshal(done)
+		if err := os.WriteFile(partial, b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if calls == 1 {
+			args = append(args, "-cand", partial)
+		}
+	}
+	if code, _, stderr := runCLI("next", "-format", "run", "-cand", partial); code != exitError || !strings.Contains(stderr, "-base is required") {
+		t.Fatalf("no base: exit %d %s", code, stderr)
+	}
+}
+
+// Every mode used to go on with an empty cassette when the file could not be
+// read, and then overwrote it on exit.
+func TestReplayDoesNotReplaceAnUnreadableCassette(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "c.jsonl")
+	if err := os.WriteFile(path, []byte("{broken\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{"record", "replay", "replay-or-record"} {
+		err := cmdReplay([]string{"-mode", mode, "-cassette", path, "-upstream", "http://127.0.0.1:1", "-addr", "127.0.0.1:0"})
+		if err == nil || !strings.Contains(err.Error(), "c.jsonl:1") {
+			t.Errorf("%s: got %v", mode, err)
+		}
+	}
+	if b, _ := os.ReadFile(path); string(b) != "{broken\n" {
+		t.Fatalf("cassette is now %q", b)
+	}
+}
+
+// Ctrl-C and SIGTERM (what CI sends) must leave the recording on disk.
+func TestReplaySavesOnSIGTERM(t *testing.T) {
+	ignored := make(chan os.Signal, 1)
+	signal.Notify(ignored, syscall.SIGTERM) // the test itself must survive it
+	defer signal.Stop(ignored)
+	tool := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, "42") }))
+	defer tool.Close()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := ln.Addr().String()
+	_ = ln.Close()
+	path := filepath.Join(t.TempDir(), "c.jsonl")
+	ended := make(chan error, 1)
+	go func() {
+		ended <- cmdReplay([]string{"-mode", "record", "-cassette", path, "-upstream", tool.URL, "-addr", addr})
+	}()
+	var resp *http.Response
+	for range 100 {
+		if resp, err = http.Post("http://"+addr+"/tools/price", "application/json", strings.NewReader(`{"sku":1}`)); err == nil {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if err := syscall.Kill(os.Getpid(), syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case err := <-ended:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(15 * time.Second):
+		t.Fatal("still running after SIGTERM")
+	}
+	if b, err := os.ReadFile(path); err != nil || !strings.Contains(string(b), "price") {
+		t.Fatalf("cassette %q, %v", b, err)
+	}
+}
+
+// Values that would switch the gate off used to be accepted with exit 0.
+func TestImpossibleSettingsExit2(t *testing.T) {
+	base := writeRun(t, t.TempDir(), "base", flat(0.75, 10), 2)
+	both := []string{"-alpha NaN", "-fail-margin NaN", "-pass-margin NaN", "-max-missing NaN", "-max-missing 1",
+		"-pass-margin 5", "-fail-margin -0.1"}
+	for command, bad := range map[string][]string{"compare": both, "next": append(both, "-trials -1")} {
+		for _, flags := range bad {
+			args := append([]string{command, "-format", "run", "-base", base, "-cand", base}, strings.Fields(flags)...)
+			if code, _, stderr := runCLI(args...); code != exitError || !strings.Contains(stderr, "need ") {
+				t.Errorf("%s %s: exit %d, stderr %q", command, flags, code, stderr)
+			}
+		}
+	}
+}
+
+func TestNextPrintsItsSeed(t *testing.T) {
+	base := writeRun(t, t.TempDir(), "base", flat(0.75, 10), 2)
+	_, out, stderr := runCLI("next", "-format", "run", "-base", base, "-seed", "7", "-json")
+	if !strings.Contains(out, `"seed": 7`) {
+		t.Errorf("no seed in %s %s", out, stderr)
+	}
+	if _, out, _ := runCLI("next", "-format", "run", "-base", base, "-seed", "7"); !strings.Contains(out, "seed 7") {
+		t.Errorf("no seed in %s", out)
+	}
+}
+
+// Replay serves the oldest answer first, so recording again must not append.
+func TestRecordRefusesAnExistingCassette(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "c.jsonl")
+	if err := os.WriteFile(path, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ended := make(chan error, 1)
+	go func() {
+		ended <- cmdReplay([]string{"-mode", "record", "-cassette", path, "-upstream", "http://127.0.0.1:1", "-addr", "127.0.0.1:0"})
+	}()
+	select {
+	case err := <-ended:
+		if err == nil || !strings.Contains(err.Error(), "exists") {
+			t.Fatalf("got %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("record started on an existing cassette")
 	}
 }

@@ -89,9 +89,8 @@ func Load(path string, mode Mode) (*Cassette, error) {
 }
 
 // Save writes the cassette atomically: to a temporary file next to path,
-// then renamed over it. It used to truncate path first, so an error while
-// writing (a full disk, an unencodable entry) left an empty cassette and
-// every recorded call was lost.
+// then renamed over it, so that a failed write (a full disk, an unencodable
+// entry) does not lose the recorded calls.
 func (c *Cassette) Save(path string) (err error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
